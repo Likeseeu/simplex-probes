@@ -1,0 +1,84 @@
+\clearpage
+\section{Replacing four rounds by one in higher dimensions}\label{pack}
+Take $n=k+3\ge6$ labels, halve at most $k$ edges per round and allow the baseline to be omitted. Write $W_r^{(n)}(R)$ for the first-order objective of Section~\ref{ratio} in this model. Start with all singletons and all $k$-sets. There are only three labels outside each $k$-set. This lets us shorten the schedule by working with sets of four omitted labels.
+
+\begin{theorem}[Four-set construction]\label{th:pack}
+Let $V$ be the set of labels. Suppose $Q_1,\ldots,Q_P$ are four-element subsets of $V$ with $P\ge1$ and $|Q_a\cap Q_b|\le1$ for $a\ne b$. Put
+\[
+ N=n+\binom{n}{3},\qquad \alpha=\frac{3k+2}{3k+1},\qquad
+ \beta=\frac{3k-1}{3k-2}.
+\]
+For every $R\ge1$,
+\[
+ W_r^{(n)}(R)=
+ \begin{cases}
+ \beta & N-3P\le r\le N-2,\\
+ \min\{\alpha R,\beta\} & r=N-1,\\
+ \alpha & r\ge N.
+ \end{cases}
+\]
+At $R=1$ the first line also holds at $r=N-3P-1$.
+\end{theorem}
+Disjoint blocks always give $P=\lfloor n/4\rfloor$. The left endpoint is sufficient and can be improved in some dimensions, as Theorem~\ref{th:spread} shows for $n=6$.
+
+\begin{proof}
+\textit{Shortening the schedule.}
+Call $A_a=V\setminus Q_a$ a core. For each core remove the four $k$-sets containing it and insert the core itself as a round. A removed round has a three-element complement contained in $Q_a$, so no round is removed twice. The schedule now has $N-3P$ rounds.
+
+Fix $i,j$ and put $U=V\setminus\{i,j\}$, of size $k+1$. At most one core lies in $U$, since its block must contain both $i$ and $j$. If there is none, average over the $k+1$ rounds $U\setminus\{u\}$ for $u\in U$. If there is a core $A\subset U$, average instead over
+\[
+ A\quad\text{and}\quad U\setminus\{a\}\quad(a\in A).
+\]
+These $k$ rounds survive. A label in $A$ occurs in the core and in $k-2$ other rounds. A label outside $A$ in $U$ occurs in all $k-1$ larger rounds. Thus the common inclusion probability $p$ is $k/(k+1)$ in the first case and $(k-1)/k$ in the second.
+
+Put $x=X_{ij}$ and $Z=\sum_{u\in U}X_{iu}$. Singleton $j$ and the averaged lower bound in row $i$ give
+\[
+ 2x+Z\le y_i,\qquad x+(1+p)Z\ge-y_i,\qquad
+ x\le\frac{2+p}{1+2p}y_i .
+\]
+The factor is $\alpha$ or $\beta$, respectively. Negate $X$ and exchange the labels to obtain $|x|\le\beta\min(y_i,y_j)$. With one singleton omitted, orient the pair so that singleton $j$ remains. This costs at most a factor $R$ after division by $d_id_j$. Applying the argument to the original schedule gives $\alpha$ in $N$ rounds and $\alpha R$ in $N-1$. These bounds prove all the upper estimates.
+
+\clearpage
+\noindent\textit{Matching lower bounds.}
+Equal calibration is allowed for every $R$, so Theorem~\ref{th:balance} gives the universal lower bound $\alpha$. For the other bounds we exhibit hollow symmetric matrices in \eqref{eq:weighted}. In a round $S$ write $t_i=1+\mathbf 1_{i\in S}$.
+
+\paragraph{A missing $k$-set.}
+Suppose $T$ is missing. Set all $d_i=1$, choose $1,2$ outside $T$ by relabeling, and put $e=3/(3k-2)$. Take
+\[
+ X_{12}=\beta,\quad X_{1u}=X_{2u}=-e,\quad
+ X_{uv}=2e/(k-1)\quad(u,v\in T,\ u\ne v),
+\]
+with other entries zero. At most $k-1$ members of $T$ can be selected. Thus in rows 1 and 2 the numerators lie between $\beta-(2k-1)e=-1$ and $2\beta-ke=1$. Rows in $T$ sum to zero and their positive entries sum to $2e<1$. This proves the lower bound $\beta$.
+
+\paragraph{Missing singletons.}
+If every $k$-set is present, at least $N-r$ singletons are missing. Start at equality with the witness \eqref{witness} for $1,2$. It has $X_{12}=\alpha$, links $-c$ to the other $k+1$ labels, and entries $2c/k$ between distinct other labels, where $c=3/(3k+1)$. Write $h=|S\setminus\{1,2\}|$. Then
+\[
+ (Xt)_1=\alpha t_2-(k+1+h)c .
+\]
+If singleton 2 is absent, the upper slack $t_1-(Xt)_1$ is at least $c$. Indeed equality in the upper bound requires $t_1=1,t_2=2,h=0$, and any change costs at least $\min(1,\alpha,c)=c$. The same holds with the labels exchanged. If both singletons are missing, raise $X_{12}$ to $\beta$. The increase in either row is at most $2(\beta-\alpha)=2c/(3k-2)<c$, and lower inequalities improve.
+
+If only singleton 2 is missing, return to the original witness, set $d_2=q=\min(R,\beta/\alpha)$ and multiply each entry incident to 2 once by $q^2$. Row 2 scales with its budget. Row 1 increases by at most
+\[
+ 2\alpha(q^2-1)\le 2c(q+1)/(3k-2)<c,
+\]
+where the first inequality follows from $\alpha(q-1)\le\beta-\alpha$ and $q\le80/77$. In each other row the absolute numerator is at most $2c+2c(q^2-1)<1$. The normalized entry is $\alpha q$, as required.
+\end{proof}
+
+\heading{Example in dimension ten}
+Use the ten edges of the complete graph on five vertices as labels. The four edges incident to a vertex form a block. Two such blocks share exactly the edge joining their vertices. With $P=5$ we save 15 rounds. The optimum is $20/19$ for budgets 115 through 128, then $\min(23R/22,20/19)$ at 129 and $23/22$ at 130. The table gives further examples from \texttt{packing.csv}. The intervals work for every $R\ge1$. We do not assume that the block counts are maximal.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrccc@{}}
+\toprule
+$n$ & $k$ & $N$ & $P$ & Budgets with value $\beta$ & $\beta$ & Switch $\beta/\alpha$\\
+\midrule
+6 & 3 & 26 & 1 & 23--24 & $8/7$ & $80/77$\\
+7 & 4 & 42 & 2 & 36--40 & $11/10$ & $143/140$\\
+8 & 5 & 64 & 2 & 58--62 & $14/13$ & $224/221$\\
+9 & 6 & 93 & 3 & 84--91 & $17/16$ & $323/320$\\
+10 & 7 & 130 & 5 & 115--128 & $20/19$ & $440/437$\\
+11 & 8 & 176 & 6 & 158--174 & $23/22$ & $575/572$\\
+12 & 9 & 232 & 9 & 205--230 & $26/25$ & $728/725$\\
+\bottomrule
+\end{tabular}
+\end{center}

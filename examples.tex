@@ -1,0 +1,45 @@
+\clearpage
+\section{Two projections one can compute by hand}\label{examples}
+Let $v_i=a_ie_i$ with $a_i>0$. The opposite facet lies in $\sum_i x_i/a_i=1$. The foot $F$ of the perpendicular from $0$ has coordinates proportional to $1/a_i$, so its barycentric weights are proportional to $1/a_i^2$. The side facets are coordinate simplices. Consequently
+\[
+ S_i=\frac{\prod_{j\ne i}a_j}{(n-1)!},\qquad
+ \frac{P_i}{B}=\frac{a_i^{-2}}{\sum_j a_j^{-2}}.
+\]
+The fractions on the right measure the projected pieces. Adding the unprojected $S_i$ generally gives a different answer.
+
+\heading{Three dimensions. A triangle cut into three triangles}
+Take $(a_1,a_2,a_3)=(1,2,2)$. The side areas are $2,1,1$. The base has side lengths $\sqrt5,\sqrt5,2\sqrt2$ and area $\sqrt6$. The foot has barycentric coordinates $(2/3,1/6,1/6)$. The drawing shows the base in its own plane, with pieces labeled by their shares of the area.
+\begin{center}
+\begin{tikzpicture}[x=1.94cm,y=1.94cm,font=\small]
+\coordinate (a) at (0,{sqrt(3)});\coordinate (b) at ({-sqrt(2)},0);
+\coordinate (c) at ({sqrt(2)},0);\coordinate (h) at (0,{2*sqrt(3)/3});
+\fill[sea!13] (b)--(c)--(h)--cycle;
+\fill[orange!15] (a)--(b)--(h)--cycle;
+\fill[ink!9] (a)--(c)--(h)--cycle;
+\draw[ink,thick](a)--(b)--(c)--cycle;
+\draw[sea,thick](a)--(h)--(b) (h)--(c);
+\fill[ink](h) circle (1.4pt) node[below=1pt]{$F$};
+\node[above]at(a){$v_1$};\node[left]at(b){$v_2$};\node[right]at(c){$v_3$};
+\node[font=\scriptsize] at (0,.42){$2/3$};
+\node[font=\scriptsize] at (-.385,1.04){$1/6$};\node[font=\scriptsize] at (.385,1.04){$1/6$};
+\node[anchor=west,align=left] at (2,.85) {$P_1=4/\sqrt6$\\[5pt]$P_2=P_3=1/\sqrt6$\\[7pt]$B^2=2^2+1^2+1^2=6$};
+\end{tikzpicture}
+\end{center}
+
+\heading{Four dimensions. A tetrahedron cut into four tetrahedra}
+For $v_i=e_i$ the base is a regular tetrahedron of edge length $\sqrt2$. Each side tetrahedron has volume $1/6$. The height to the base is $1/2$, and the four-dimensional volume is $1/24$, so $B=1/3$. Projection replaces the origin by the centroid of the base. Hence
+\[
+ P_i=\frac1{12},\qquad
+ \sum_{i=1}^4 P_i=\frac13,\qquad
+ B^2=4\left(\frac16\right)^2=\frac19 .
+\]
+
+\heading{Why the converse needs another measurement}
+A nonorthogonal simplex can have exactly the same four-dimensional baseline data. Let $x=e_1-e_4$, $y=e_2-e_3$ and $G=I+(xy\T+yx\T)/4$. Its eigenvalues are $1,1,1/2,3/2$. For $V=G^{-1/2}$ all four side volumes are $1/(6\sqrt{\det G})$ by Lemma~\ref{lem:dual}. Scaling $V$ by $(\det G)^{1/6}$ restores the volume $1/6$ on every side. Since $G\one=\one$, all four pieces still pass and the base and projected volumes agree with the regular-base example. Yet halving edge 1 gives residuals $(0,1/4,-1/4,0)$ by \eqref{eq:res}. The common scaling cancels. This extra round separates the two examples.
+
+\heading{What if all facet and projection volumes are recorded?}
+The ambiguity extends to any unsuccessful design in Lemma~\ref{lem:kernel}. Choose a nonzero hollow symmetric $E$ with $EA=0$ and take $G=I+\varepsilon E$ positive definite for small $\varepsilon>0$. Scale $G^{-1/2}$ by $(\det G)^{1/(2(n-1))}$. In any selected round the $i$th side volume is now
+\[
+  S_i(t)=\frac{t_i}{(n-1)!\prod_j t_j},
+\]
+since the scale cancels the determinant factor and the unscaled dual vectors have unit length. These are precisely the side volumes obtained from the identity edge matrix. Both simplices pass, so $B(t)^2=\sum_i S_i(t)^2$ and $P_i(t)=S_i(t)^2/B(t)$ agree as well. For preselected rounds, the minimum counts with all these data are still those of Theorem~\ref{th:counts}.

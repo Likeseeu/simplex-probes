@@ -1,0 +1,117 @@
+\section{How far can extra rounds improve accuracy?}\label{general}
+Keep the calibration equal and let $s=1/\rho>1$. We now allow any number of preselected rounds of size at most $k$. Repeating a round adds no constraint under a deterministic residual bound. For a family $\mathcal F$ of rounds define
+\[
+ \Lambda(\mathcal F)=\sup_{\|Mh\|_\infty\le1}\|h\|_\infty.
+\]
+If $M$ has a kernel, this quantity is infinite. Otherwise it equals the largest $b_p$ in \eqref{lp} and
+\[
+ \lim_{\epsilon\downarrow0}\frac{\arcsin R_{\mathcal F}(\epsilon)}{\epsilon}
+ =\Lambda(\mathcal F).
+\]
+Indeed the expansion in Section~\ref{sec:noise} is uniform on the bounded feasible polytope after scaling by $\epsilon$. Every scaled witness gives a positive definite $I+H$ and interior feet for sufficiently small $\epsilon$. In the singular case even zero residual allows a nonzero deviation.
+
+\begin{theorem}[Optimal first-order accuracy]\label{th:balance}
+Assume equal original side volumes, $m=n-2\ge2$, $1\le k\le m$, $s>1$, and $m+sk>2(s+1)$. Put $c=s-1$. Then
+\begin{equation}\label{star}
+ \min_{\mathcal F}\Lambda(\mathcal F)=
+ A_*=\frac{2m+ck}{c(m+sk)} .
+\end{equation}
+A family attains this value if and only if both conditions hold.
+\begin{enumerate}
+\item At least $n-1$ distinct singleton rounds occur.
+\item For every pair $i,j$, the chosen $k$-sets avoiding that pair admit probability weights under which each remaining label has inclusion probability $k/m$.
+\end{enumerate}
+\end{theorem}
+Multiplying the probabilities by $m/k$ turns condition 2 into a fractional perfect matching on the remaining labels \cite{match}. For $k=2$ this is fractional 2-factor-criticality in graph terminology \cite{factor}. Here the number of rounds is unrestricted.
+
+\begin{proof}
+For a pair $i,j$ write $x=H_{ij}$ and $Z=\sum_{\ell\ne i,j}H_{i\ell}$. A round $S$ imposes
+\[
+ \left|\sum_{\ell\ne i}H_{i\ell}(1+c\,\mathbf 1_{\ell\in S})\right|
+ \le 1+c\,\mathbf 1_{i\in S}
+\]
+on row $i$. Under the two conditions we can interchange $i,j$ so that $\{j\}$ occurs. Its upper inequality gives $sx+Z\le1$. Averaging the lower inequalities on the specified $k$-sets gives $x+(1+ck/m)Z\ge-1$. Eliminating $Z$ gives $x\le A_*$. Negating the matrix gives the other sign. The full family satisfies both conditions by uniform averaging.
+
+\paragraph{A common extremizer.}
+Fix the pair $1,2$ and let $U$ be the other $m$ labels. Define a hollow symmetric matrix $X$ by
+\begin{equation}\label{witness}
+ X_{12}=A_*,\quad X_{1u}=X_{2u}=-b,\quad
+ X_{uv}=\frac{2b}{m-1},\qquad
+ b=\frac{s+1}{c(m+sk)}
+ \quad(u,v\in U,\ u\ne v).
+\end{equation}
+In row 1 the numerator lies between $A_*-(m+ck)b=-1$ and $sA_*-mb=1$. Equality in the normalized upper constraint requires exactly $\{2\}$. Equality in the lower requires a $k$-set in $U$. Row 2 is symmetric. Each outside row has sum zero and the total of its positive entries is $2b$. Its numerator is bounded in magnitude by $2cb<1$. This proves the matching lower bound and identifies every tight inequality.
+
+\paragraph{Necessity.}
+If both singleton rounds on a pair are absent, increase its entry slightly. All tight constraints become slack, and the finitely many strict ones remain feasible. Relabel the pair as $1,2$ for the remaining argument. If no $k$-set inside $U$ occurs, increase $X_{12}$ by $t>0$ and add $-st/m$ to each entry from the pair to $U$. This preserves the singleton upper constraints and works for small $t$.
+
+Otherwise suppose condition 2 fails. The point $(k/m)\one$ lies outside the convex hull of the available incidence vectors in $U$. Strict separation, followed by subtraction of the mean of the separating vector, gives $w$ with $\sum_{u\in U}w_u=0$ and $\sum_{u\in S}w_u>0$ for every such $S$. This centering preserves the gap because all the vectors have coordinate sum $k$. Increase the pair entry by $t$ and change both $X_{1u}$ and $X_{2u}$ by $t(-s/m+Lw_u)$, preserving symmetry. The singleton upper constraints stay fixed. In each tight lower constraint the numerator increases by
+\[
+ t\left[1-s-cks/m+cL\sum_{u\in S}w_u\right]>0
+\]
+for a sufficiently large common $L$. Then take $t$ sufficiently small to preserve all strict constraints. Each failed condition thus allows a value larger than $A_*$.
+\end{proof}
+
+\begin{corollary}[A linear number of rounds for fixed $k$]\label{cyclic}
+Under the hypotheses of Theorem~\ref{th:balance}, at most
+$n-1+n\binom{k+1}{2}$ rounds suffice to attain \eqref{star}.
+\end{corollary}
+\begin{proof}
+Put the labels on a circle. Use $n-1$ singletons and all sets consisting of one start label and $k-1$ of its next $k+1$ successors. Remove any two labels. Each cyclic run of $k$ consecutive survivors belongs to the family, since at most two labels were skipped. Give each of the $m$ starting positions probability $1/m$. Each survivor occurs $k$ times, with multiplicities allowed. This proves condition 2.
+\end{proof}
+
+\subsection{A finite-error threshold in six dimensions}
+For clarity we give a lower bound against all shorter designs, without enumerating families of subsets.
+\begin{theorem}[A 25-round threshold]\label{th:25}
+Let $n=6$, $s=2$, $k=3$ and let the six original side volumes be equal. For $0<\epsilon\le10^{-3}$, every family containing all twenty triples and at least five singletons satisfies
+\[
+ R_{\mathcal F}(\epsilon)\le\frac{1.10\epsilon}{1-4.40\epsilon}<1.11\epsilon.
+\]
+Every other family satisfies $R_{\mathcal F}(\epsilon)\ge1.11\epsilon$. At $\epsilon=10^{-3}$, exactly 25 rounds are necessary and sufficient to guarantee a maximum angular deviation below $0.0634^\circ$.
+\end{theorem}
+\begin{proof}
+With four remaining labels and triples, equal inclusion requires each label to be omitted with probability $1/4$. Thus every triple on those four labels is needed. Varying the deleted pair requires all twenty triples. Conversely these and five singletons suffice for Theorem~\ref{th:balance}, with $A_*=11/10$.
+
+Set $\mu=1.10\epsilon$. Every off-diagonal entry of $C$ is at most $\mu$ in magnitude. The projected coherence bound \cite[Lemma 1]{herzet} gives $q(C)\le\mu/(1-4\mu)$. To see this directly, eliminate the other four indices by a Schur complement. Their block has smallest eigenvalue at least $1-3\mu$. The magnitude of each correction is at most $p=4\mu^2/(1-3\mu)$. Thus the normalized correlation is at most $(\mu+p)/(1-p)=\mu/(1-4\mu)$.
+
+For the converse use a symmetric hollow matrix $X$ with $X_{12}=1.11$, $X_{1u}=X_{2u}=z_u$ for $u\in U=\{3,4,5,6\}$ and all off-diagonal entries inside $U$ equal to $0.20$. All decimals here are exact.
+\begin{itemize}
+\item If the singletons $\{1\},\{2\}$ are missing, take every $z_u=-0.30$. In row 1 the numerator is at least $-0.99$. Its only possible excess over one is $1.02$ when 2 is chosen with no outside label. Then 1 is also chosen and the denominator is two.
+\item If a triple is missing, relabel it as $\{3,4,5\}$ and take $z_3=z_4=z_5=-0.33$, $z_6=-0.23$. The numerator in row 1 is at most $2.22-1.22=1$. Any allowed subset selects negative terms of total magnitude at most $0.89$ in addition to the baseline. The numerator is at least $1.11-1.22-0.89=-1$.
+\end{itemize}
+Row 2 is identical after interchanging labels. Outside numerators lie between $0.60-4(0.33)$ and $1.20-2(0.23)$. Both examples meet all remaining constraints. Put $C=I-\epsilon X$. Strict diagonal dominance gives positive definiteness and the residuals ensure interior feet. The two rows have identical links to the outside block. The Schur complement therefore subtracts the same nonnegative scalar from both diagonal entries and from the negative pair entry. Its absolute correlation is at least $1.11\epsilon$.
+
+Finally at $\epsilon=10^{-3}$ the upper bound is below $\sin(0.0634^\circ)$, which is below $0.00111$. These strict comparisons also follow from $x-x^3/6<\sin x<x$ in radians for this angle and $3.14159<\pi<3.14160$.
+\end{proof}
+
+\paragraph{A concrete schedule.}
+Halve each of edges 1 through 5 in its own round, then halve each possible triple in a separate round. Restore all lengths every time. This uses 150 piece observations, compared with 18 in the three-round experiment. The exact nonlinear risk of this schedule remains open.
+
+\subsection{Can the volumes certify an interior foot?}\label{foot}
+For the barycentric coordinates $\lambda_i$ of the altitude foot in the base plane, replacing vertex $i$ gives $P_i=B|\lambda_i|$ even outside the base. Since $\sum_i\lambda_i=1$,
+\[
+ \sum_i P_i-B=2\sum_{\lambda_i<0}P_i .
+\]
+Thus the foot is interior exactly when $\sum_i P_i-B<2\min_i P_i$. A zero piece or any negative coordinate rules out this strict inequality. With the relative measurement errors of Section~\ref{sec:noise}, a sufficient test is
+\[
+ \frac{\sum_i\widehat P_i}{1-\delta}-
+ \frac{\widehat B}{1+\delta}<\frac{2\min_i\widehat P_i}{1+\delta}.
+\]
+\begin{example}[An exterior foot can hide a nonright vertex]\label{ex:outside}
+Take $v_1=e_1$, $v_2=e_2$ and $v_3=(1,1,1)^{\mathsf T}$. The plane $x+y-z=1$ gives foot $(1,1,-1)^{\mathsf T}/3$ and barycentric coordinates $(2,2,-1)/3$. Here $B^2=3/4$ and $(S_1^2,S_2^2,S_3^2)=(1/2,1/2,1/4)$. All three unsigned identities $BP_i=S_i^2$ hold. Yet $v_1^{\mathsf T}v_3=1$ and the projected areas sum to $5B/3$. The shaded triangle below the base contributes a negative signed area.
+\end{example}
+\begin{center}
+\begin{tikzpicture}[x=.72cm,y=.72cm,font=\small]
+\foreach \shift/\h/\txt in {0/1.155/{Interior ($v_i=e_i$)},10/-1.155/{Exterior (Example~\ref{ex:outside})}}{
+\begin{scope}[shift={(\shift,0)}]
+\coordinate (a) at (-2,0);\coordinate (b) at (2,0);\coordinate (c) at (0,3.4641);\coordinate (h) at (0,\h);
+\fill[sea!8](a)--(b)--(c)--cycle;
+\ifdim\h pt<0pt \fill[orange!20](a)--(b)--(h)--cycle;\fi
+\draw[sea,thick](a)--(h)--(b) (h)--(c);
+\draw[ink,thick](a)--(b)--(c)--cycle;
+\node[left] at (a){$v_1$};\node[right] at (b){$v_2$};\node[above] at (c){$v_3$};
+\fill[ink](h) circle (1.7pt) node[right]{$F$};
+\node[ink] at (0,-1.83){\txt};
+\end{scope}}
+\end{tikzpicture}
+\end{center}

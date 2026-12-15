@@ -1,0 +1,94 @@
+verify001b.py
+All seven polynomial determinant identities passed.
+n=6: total=45760, successful=1560, gap histogram=[(0, 1560), (1, 22500), (2, 16460), (3, 1020), (4, 2420), (5, 1734), (9, 66)]
+n=6: total=13244, successful=840, gap histogram=[(0, 840), (1, 6570), (2, 3910), (3, 150), (4, 1060), (5, 672), (9, 42)]
+n=7: total=35960, successful=0, gap histogram=[(1, 11970), (2, 11025), (3, 1785), (4, 5040), (5, 4893), (8, 630), (9, 588), (14, 29)]
+608 exact checks passed across n=3..40; n<=12 also checked directly.
+verify.py
+111111 3 12/34/135 360 15 cosine 0.014829419171525414 0.015164338006714472 competitor >= 0.0177654598951968 degrees 0.8496943 0.8688859 1.0179394
+111112 10 12/34/135 60 19/2 cosine 0.00940426195991696 0.00959400040374431 competitor >= 0.009874966777625295 degrees 0.5388325 0.5497042 0.5658031
+222221 10 12/36/134 120 295/24 cosine 0.012118834303049582 0.012460266919257126 competitor >= 0.014942114118441664 degrees 0.6943751 0.7139392 0.8561519
+111122 22 12/34/135 24 11 cosine 0.010843117043506472 0.011153682311428745 competitor >= 0.012432182395901941 degrees 0.621277 0.6390722 0.7123299
+111222 30 12/34/145 36 92/9 cosine 0.010061835487828456 0.010379804202734913 competitor >= 0.013570736855046587 degrees 0.5765104 0.5947297 0.7775698
+75 orbits and 1125 primal/dual equalities verified over the rationals.
+check_table.py
+All five rows, tie counts and outward degree bounds verified exactly.
+accuracy.py
+93 admissible (n,k,s) examples, 199210 exact residual rows, cyclic weights checked.
+84 six-edge witness rounds checked. Strict threshold certified at 0.0634 degrees.
+frontier.py
+4 4 5/2 17 seeds 5160 clauses 3079 nodes
+5 5 49/30 5 seeds 570 clauses 2146 nodes
+6 8 3/2 5 seeds 750 clauses 6774 nodes
+9 10 7/5 5 seeds 795 clauses 27927 nodes
+11 13 5/4 4 seeds 435 clauses 77176 nodes
+14 14 26/21 4 seeds 400 clauses 205042 nodes
+15 18 29/24 3 seeds 120 clauses 89284 nodes
+19 20 7/6 3 seeds 165 clauses 246968 nodes
+21 24 8/7 2 seeds 35 clauses 16488 nodes
+All budgets 4 through 24 certified.
+cross.py
+4 40276
+5 9483
+8 9100
+10 38845
+13 32331
+14 107301
+18 81591
+20 21651
+24 29
+audit.py
+Admissible missing-triple families by size: [(0, 1), (1, 20), (2, 190), (3, 1080), (4, 3870), (5, 8604), (6, 11070), (7, 7020), (8, 1665), (9, 120), (10, 12)]
+540 winning schedules, 180 in each of the three classes.
+Endpoint inequalities verified through ratio 49/48
+Endpoint inequalities verified through ratio 80/77
+Finite target checked for ratios up to 1.001 and from 1.01 onward.
+Exterior-foot example verified directly and 10000 signed partitions tested.
+examples.py
+Appendix C passed. Baseline volumes match. Halving edge 1 separates the examples.
+packing.py
+n 6 k 3 blocks 1 certified interval 23 24 value 8/7
+n 7 k 4 blocks 2 certified interval 36 40 value 11/10
+n 8 k 5 blocks 2 certified interval 58 62 value 14/13
+n 9 k 6 blocks 3 certified interval 84 91 value 17/16
+n 10 k 7 blocks 5 certified interval 115 128 value 20/19
+n 11 k 8 blocks 6 certified interval 158 174 value 23/22
+n 12 k 9 blocks 9 certified interval 205 230 value 26/25
+346264 row constraints in four witness tests per dimension.
+stability.py
+Design, sigma_min, local constant, angle bound (deg) at 0.001 per entry
+balanced        0.07337179 5.26378636 3.31861734
+drop1+000       0.11868401 5.15009994 2.04948313
+drop1+111       0.19972800 2.89877295 1.21735697
+drop2+000       0.14449848 4.54390348 1.68299522
+drop2+111       0.23258329 2.70416346 1.04532816
+200 direct geometric checks passed.
+envelope.py
+308 extremizers and 2795 positive-definite random cases passed.
+n=6  u=0.250000  old=14.795923  sharp=14.477512 degrees
+n=6  u=0.500000  old=33.210911  sharp=30.000000 degrees
+n=6  u=0.618034  old=45.714047  sharp=38.172708 degrees
+n=6  u=0.700000  old=58.546803  sharp=47.298867 degrees
+n=6  u=0.750000  old=71.565051  sharp=61.196309 degrees
+weighted.py
+d = 1 1 1 1 1 1   25 rounds: 11/10   26 rounds: 11/10
+d = 1 1 1 1 1 101/100   25 rounds: 1111/1000   26 rounds: 11/10
+d = 1 2 4 8 16 32   25 rounds: 11/20   26 rounds: 11/20
+d = 1 1 1 1 1 101/100   25 rounds: 1111/1000   26 rounds: 11/10
+d = 1 1/2 4 8 16 32   25 rounds: 11/20   26 rounds: 11/20
+d = 1 1 4 8 16 32   25 rounds: 11/10   26 rounds: 11/10
+d = 1 2 4 8 16 32   25 rounds: 11/20   26 rounds: 11/20
+Lean 4.19.0 Simplex.lean
+'Simplex.rowBound' depends on axioms: [propext, Quot.sound]
+'Simplex.smallerBudget' depends on axioms: [propext, Quot.sound]
+'Simplex.missingSingleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Simplex.countChoices' does not depend on any axioms
+'Simplex.twoSingletons' does not depend on any axioms
+'Simplex.oneTriple' does not depend on any axioms
+Lean 4.19.0 Audit.lean
+'Audit.row8over7' depends on axioms: [propext, Quot.sound]
+'Audit.witness1' does not depend on any axioms
+'Audit.witness2' does not depend on any axioms
+'Audit.witness3' does not depend on any axioms
+'Audit.witness4' does not depend on any axioms
+'Audit.witness5' does not depend on any axioms

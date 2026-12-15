@@ -1,0 +1,129 @@
+\section{Why the last plateau begins at 21 rounds}\label{struct}
+For equal calibration, Table~\ref{tab:front} gives $a_{21}=\cdots=a_{24}=8/7$. We give a second proof of this plateau and classify all its shortest schedules. We retain six labels, an optional baseline and at most three halvings per round. Each schedule is an unordered family of distinct rounds. Repetitions cannot help under a deterministic residual bound.
+
+\begin{theorem}[The shortest schedules on the last plateau]\label{th:21}
+Among families of at most 21 rounds, precisely 540 labeled families have $\Lambda<7/6$. Each has $\Lambda=8/7$. They fall into three classes under relabeling, with 180 families in each class.
+\end{theorem}
+
+\heading{Construction}
+Choose an ordered partition $(A,B,C)$ of the six labels into three two-element sets. Choose a label $j$. Use all singletons except $\{j\}$, the two pairs $A,B$ and all triples except
+\begin{equation}\label{missing}
+ A\cup\{x\}\quad(x\notin A),\qquad B\cup\{x\}\quad(x\in C).
+\end{equation}
+The three classes correspond to $j$ lying in $A$, $B$ or $C$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \x/\n/\a/\b in {0/A/5/6,4.4/B/3/4,8.8/C/1/2}{
+ \node[anchor=east,text=ink] at (\x-.32,0) {$\n$};
+ \draw[fill=sea!7,draw=sea!40,rounded corners=5pt](\x-.31,-.34)rectangle(\x+1.23,.34);
+ \node at (\x,0){$\a$}; \node at (\x+.92,0){$\b$};
+}
+\node[anchor=north,text=ink] at (.46,-.50){\small Omit $156,256,356,456$};
+\node[anchor=north,text=ink] at (4.86,-.50){\small Omit $134,234$};
+\node[anchor=north,text=ink] at (9.26,-.50){\small No further omissions};
+\end{tikzpicture}
+\end{center}
+For example, with $A=56$, $B=34$ and $C=12$, keep pairs $56,34$ and omit the six triples shown. Omit any one singleton. The resulting $5+2+14$ rounds attain the same first-order value.
+
+\heading{Five obstructions}
+As in Section~\ref{frontier}, a family beating $7/6$ must hit every violation set in Table~\ref{obs} and every relabeling of it. The table gives all data needed to check the obstructions by hand. Divide the numerator entries by $D$ and fill the strict upper triangle in lexicographic order. In each row the largest absolute entry is at least $7/6$.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}crl@{}}\toprule
+ & $D$ & Upper triangle of $DX$ followed by the violated rounds\\\midrule
+I & 3 & $4,-1,-1,-1,-1,-1,-1,-1,-1,0,1,0,0,1,0$\\
+&&\textcolor{sea}{$1,\ 2$}\\[2pt]
+II & 6 & $7,-3,-3,-2,0,-3,-3,0,-2,6,0,0,0,0,0$\\
+&&\textcolor{sea}{$34,\ 345,\ 346$}\\[2pt]
+III & 12 & $14,-6,-4,-3,-3,-6,-4,-4,-2,10,2,0,0,0,0$\\
+&&\textcolor{sea}{$345,\ 346,\ 356$}\\[2pt]
+IV & 60 & $6,6,6,10,10,27,27,-30,-30,27,-30,-30,-30,-30,70$\\
+&&\textcolor{sea}{$15,\ 16,\ 23,\ 24,\ 34,\ 234,\ 256,\ 356,\ 456$}\\[2pt]
+V & 20 & $-3,16,-3,6,-15,-3,-15,-3,25,-3,6,-15,7,15,-15$\\
+&&\textcolor{sea}{$6,\ 13,\ 15,\ 16,\ 24,\ 35,\ 36,\ 56,\ 135$}\\
+\bottomrule\end{tabular}
+\caption{For each of 42 choices $S$, check whether any row has $|(DXt)_i|>Dt_i$. The Lean kernel checks all five lists in \texttt{Audit.lean}.}\label{obs}
+\end{table}
+
+\clearpage
+\subsection{Counting the omitted triples}
+\begin{proof}[Proof of Theorem~\ref{th:21}]
+Let $\mathcal M$ denote the omitted triples, $h=|\mathcal M|$, and let $p$ count selected pairs. A pair is repeated if at least two triples of $\mathcal M$ contain it. Let $q$ count repeated pairs. Obstruction I forces at least five singletons. II forces every repeated pair to be selected. III allows at most two omitted triples in any four labels, since any three triples there have a common label. Thus
+\[
+  21\ge5+p+20-h,\qquad h\ge4+p\ge4+q.
+\]
+Let $\Delta$ be the largest number of omitted triples through a pair.
+
+\paragraph{If $\Delta\le1$.}
+Each label lies in at most two omissions, which gives $h\le4$. Hence $h=4$ and $p=0$. Some omitted triple avoids the missing singleton label. Relabel it as $135$ and that singleton as $6$. Obstruction V excludes this case.
+
+\paragraph{If $\Delta=2$.}
+Counting pair incidences gives $3h\le15+q$. Consequently $q=1$ and $h=5$. One pair occurs twice, one pair never occurs and every other pair occurs once. A vertex incident to neither exceptional pair has five incidences. This is impossible since each omitted triple through it contributes two.
+
+\paragraph{If $\Delta=3$.}
+Write the three omissions as $A\cup\{x\}$ with $x$ in a three-set $D$, and call the last label $w$. Any further omission meeting $A$ has the form $\{a,w,x\}$ with $a\in A,x\in D$, since two elements of $D$ would give three omissions on four labels. Each such omission creates a distinct repeated pair $\{a,x\}$. Among the four labels outside $A$ there are at most two omissions, and two create another repeated pair. Including $A$ itself gives $h-q\le(3-1)+1=3$, a contradiction.
+
+\paragraph{If $\Delta=4$.}
+All four triples through $A$ are missing. Every other omission avoids $A$ by III. There are at most two more. Zero gives $h-q=3$. With one more, $p=q=1$. Relabel $A=56$ and the extra omission $234$. Obstruction IV rules this out. With two more, their intersection is a pair $B$ and their remaining labels form $C$. Thus $h=6$, $p=q=2$ and the budget forces precisely five singletons and no baseline. This proves \eqref{missing}.
+
+\paragraph{Sufficiency.}
+Fix an entry $x=H_{ij}$ and orient the indices so that singleton $\{j\}$ occurs. Let $U$ be the other four labels and $Z=\sum_{u\in U}H_{iu}$. The singleton gives $2x+Z\le1$. If all four triples in $U$ occur, averaging gives $x\le11/10$. Otherwise $U$ contains $A$ or $B$. Use $A$ if present and $B$ otherwise. Call this selected pair $ab$. The rounds $ab,U\setminus\{a\},U\setminus\{b\}$ all occur by \eqref{missing}. Each label appears twice. Averaging the three lower inequalities gives $x+5Z/3\ge-1$, hence $x\le8/7$. Negation handles the other sign.
+
+The lower bound follows from the missing-triple witness in Section~\ref{ratio}. There are $\binom62\binom42=90$ ordered partitions and six possible omitted singletons. The multiplicities four and two recover $A,B$ uniquely. Permutations within each pair identify exactly the two choices in each class for a fixed partition.
+\end{proof}
+\clearpage
+\section{The cost of calibration uncertainty}\label{ratio}
+Write $\kappa=\max_i d_i/\min_i d_i$ for the spread of original side volumes. For a fixed schedule chosen before the calibration is known, define
+\[
+  W_r(R)=\min_{|\mathcal F|\le r}\ \sup_{\kappa\le R}\Lambda_d(\mathcal F),\qquad R\ge1.
+\]
+This objective compares first-order coefficients. The group choices are fixed. The residuals still use the true calibration in each realization.
+
+\begin{theorem}[Budgets from 21 to 26]\label{th:spread}
+In six dimensions with at most three halvings per round,
+\[
+\begin{array}{ccl}
+ W_{21}(R)&=8R/7& 1\le R\le49/48,\\
+ W_{22}(R)=W_{23}(R)=W_{24}(R)&=8/7& R\ge1,\\
+ W_{25}(R)&=\min\{11R/10,\,8/7\}&R\ge1,\\
+ W_{26}(R)&=11/10&R\ge1 .
+\end{array}
+\]
+\end{theorem}
+\begin{proof}
+The row argument in Theorem~\ref{th:21} gives $X_{ij}\le8y_i/7$ whenever singleton $j$ occurs. Dividing by $d_id_j$ costs at most a factor $R$. Adding the sixth singleton lets us use the smaller budget, giving $8/7$ uniformly in 22 rounds. At equal calibration every family of at most 24 rounds either lacks two singletons or misses a triple. Obstruction I handles the first case.
+
+\paragraph{A missing triple.}
+Relabel a missing triple as $T=345$, and let the other labels be $1,2,6$. Set $X_{12}=8/7$, $X_{1u}=X_{2u}=-3/7$ for $u\in T$, and $X_{uv}=3/7$ for distinct $u,v\in T$. All other entries vanish. In rows 1 and 2, the minimum allowed numerator at equal calibration is $(8-5\cdot3)/7=-1$ and the maximum is $(16-3\cdot3)/7=1$. The rows in $T$ sum to zero and their positive mass is $6/7$. This proves the matching lower bound at equality.
+
+\paragraph{The missing singleton at 21 rounds.}
+Any family outside Theorem~\ref{th:21} already costs at least $7/6$ at equality. Inside the classification, call the missing singleton $j$. We can choose a missing triple $T$ avoiding $j$ and a label $u$ outside $T\cup\{j\}$ with pair $ju$ absent. If $j\in A$, take $T=B\cup\{c\}$ with $c\in C$ and let $u$ be the other member of $C$. If $j\in B$, replace $B$ in this choice by $A$. If $j\in C$, take $T=A\cup(C\setminus\{j\})$ and $u\in B$.
+
+Relabel $j=2,u=6,T=345$. Set $d_2=R$, all other $d_i=1$. Multiply entries incident to 2 by $R^2$, just once. The second row scales with its budget. Write $\delta=R^2-1\le(49/48)^2-1$. The first row can increase by at most $16\delta/7$. Its former tight upper rounds $2,26$ are absent, and every remaining upper inequality has slack at least $3/7$. Lower inequalities improve. Outside rows have magnitude at most $(6+6\delta)/7<1$. The normalized entry is $8R/7$, proving the first line.
+\clearpage
+\paragraph{The last two budgets.}
+The 25-round family of Figure~\ref{fig:25} gives $11R/10$ by the same one-sided row argument with all triples. We can also use the 22-round family. A competing family that omits a triple costs at least $8/7$ at equality. Otherwise some singleton, say 2, is missing. Put $r_0=\min(R,80/77)$, $d_2=r_0$ and all other $d_i=1$. Apply the same incident-entry scaling to \eqref{witness} with $A_*=11/10$, $b=3/10$. Put $\delta=r_0^2-1$. In row 1 the maximum increase is $2.2\delta<0.3$, the least available upper slack. Outside rows have magnitude at most $0.6(1+\delta)<1$. Row 2 scales exactly. This gives $11r_0/10$ and proves the switch at $80/77$. The 26-round claim follows from Theorem~\ref{th:robust}.
+\end{proof}
+
+\subsection{A finite target and a failed shortcut}
+\begin{corollary}\label{th:finiteRobust}
+At true residual tolerance $0.001$, to guarantee a maximum angular deviation strictly below $0.0634^\circ$ uniformly over $\kappa\le R$, the minimum is 25 rounds if $1\le R\le1.001$ and 26 rounds if $R\ge1.01$.
+\end{corollary}
+\begin{proof}
+At equality, Theorem~\ref{th:25} forces 25 rounds and fixes their form. For $R\le1.001$ use $\mu=0.0011R$ in the Schur upper bound $\mu/(1-4\mu)<\sin(0.0634^\circ)$. For every $R$ the 26-round schedule works with $\mu=0.0011$.
+
+For $R\ge1.01$, take the scaled 25-round witness above with $d_2=1.01$. Put $H=-0.001D_0^{-1}XD_0^{-1}$. Strict diagonal dominance and the residual bound give positive definiteness and interior feet. The two rows linking the distinguished pair to the remaining block are positive multiples of one another. The Schur correction therefore increases the magnitude of the negative off-diagonal entry. The two diagonal entries can only decrease. Hence the absolute cosine is at least $0.0011(1.01)>\sin(0.0634^\circ)$. This proves the claim without deciding the transition inside $(1.001,1.01)$.
+\end{proof}
+
+\begin{example}[Checking only box corners can fail arbitrarily badly]\label{ex:corner}
+Use all six singletons and all twenty triples. Let $L>1$ and vary only the second side volume in
+\[
+ d=(1,t,L^2,L^3,L^4,L^5),\qquad L^{-1}\le t\le L.
+\]
+At either endpoint every pair ratio in \eqref{eq:pairratio} is at most $1/L$. The first pair attains this ratio and satisfies Corollary~\ref{cor:ratio}. Both endpoint costs are $11/(10L)$. At $t=1$ the first pair attains $11/10$, the uniform upper bound. Testing only the original interval endpoints underestimates the worst coefficient by exactly $L$. This explains why Proposition~\ref{th:box} uses the joint polytope.
+\end{example}
+
+\paragraph{Open questions.}
+The exact value of $W_{21}(R)$ for $R>49/48$, the transition in Corollary~\ref{th:finiteRobust}, and the full nonlinear risk within each plateau remain open in this analysis.

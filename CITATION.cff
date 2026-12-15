@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: Please cite the accompanying preprint when using these materials.
+type: software
+title: Testing Orthogonality in a Simplex by Rescaling Its Edges (reproducibility
+  package)
+version: '1.0'
+authors:
+- family-names: Xiao
+  given-names: Rui
+repository-code: https://github.com/Likeseeu/simplex-probes
+preferred-citation:
+  type: unpublished
+  title: Testing Orthogonality in a Simplex by Rescaling Its Edges
+  authors:
+  - family-names: Xiao
+    given-names: Rui
+  year: 2026
+  notes: Preprint, version 1.0
+  url: https://github.com/Likeseeu/simplex-probes/releases/tag/v1.0

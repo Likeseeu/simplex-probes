@@ -1,0 +1,577 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,xcolor,fancyhdr}
+\usepackage{tikz}
+\usepackage[colorlinks=true]{hyperref}
+\definecolor{sea}{HTML}{006C67}
+\definecolor{ink}{HTML}{183348}
+\hypersetup{linkcolor=sea,citecolor=sea,urlcolor=sea,pdfauthor={Rui Xiao},pdftitle={Testing Orthogonality in a Simplex by Rescaling Its Edges}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Sym}{Sym}
+\newcommand{\zero}{\mathbf 0}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}\sffamily SIMPLEX GEOMETRY}
+\fancyhead[R]{\small\color{ink}Orthogonality by edge rescaling}
+\fancyfoot[L]{\small\color{ink}\sffamily Preprint \enspace / \enspace v1.0}
+\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000 \widowpenalty=10000
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{sea}\bfseries #1}\par\nobreak\smallskip}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\color{sea}\sffamily\bfseries PREPRINT \quad / \quad v1.0 \hfill DECEMBER 2026\par}
+\vspace{12pt}
+{\noindent\color{ink}\fontsize{22}{26}\selectfont\bfseries Testing Orthogonality in a Simplex\\[3pt] by Rescaling Its Edges\par}
+\vspace{10pt}
+{\noindent\large Exact identification and worst-case angle guarantees\par}
+\vspace{10pt}
+{\noindent\color{sea}\large\bfseries Rui Xiao\par}
+\begin{abstract}
+Can projected facet volumes detect whether the edges at a simplex vertex are mutually perpendicular? We rescale selected edges and test one projection identity per facet. We determine the minimum number of rounds for exact detection and bound angular errors for approximate data. With six equal side volumes and at most three halvings per round, we determine the optimal first-order error coefficient for every round budget. Exactly 540 labeled schedules attain $8/7$ in 21 rounds. If the original side volumes have ratio at most $R$, the 25-round optimum is $\min(11R/10,8/7)$. A construction using four-element sets gives corresponding formulas in every dimension $n\ge6$ when up to $n-3$ edges can be halved.
+\end{abstract}
+
+\section{From projected pieces to a converse}\label{intro}
+Drop the altitude from the right angle of a $3$--$4$--$5$ triangle. The two legs project to intervals of lengths $9/5$ and $16/5$. Their sum recovers the hypotenuse. More information survives in the two identities $5(9/5)=3^2$ and $5(16/5)=4^2$ than in their sum. How much more survives in higher dimensions?
+
+Let $T=\conv(0,v_1,\ldots,v_n)\subset\R^n$, with $n\ge3$ and independent $v_i$. Call the facet opposite $0$ the base and write $B$ for its $(n-1)$-volume. Write $S_i$ for the volume of the facet opposite $v_i$, and $P_i$ for the volume of its orthogonal projection onto the affine hull of the base. We say that $T$ \emph{passes} if the foot of the altitude from $0$ lies in the relative interior of the base and
+\begin{equation}\label{eq:pieces}
+                     BP_i=S_i^2\qquad (1\le i\le n).
+\end{equation}
+An interior foot alone makes the projected pieces partition the base up to their common boundaries. Indeed, projection replaces $0$ by the foot and fixes every other vertex of the projecting facet. Joining the foot to each boundary facet of the base gives precisely this partition.
+
+When the $v_i$ are orthogonal, projecting the base onto the $i$th side plane replaces $v_i$ by $0$. The two projections have equal volume factors since the corresponding matrices in orthonormal bases are transposes \cite{mandolesi}. Thus $S_i/B=P_i/S_i$. Summing \eqref{eq:pieces} recovers the higher-dimensional Pythagorean identity $B^2=\sum_i S_i^2$. These are triangle areas in dimension three (de Gua's theorem) and tetrahedral volumes in dimension four \cite{alvarez}. Appendix~\ref{examples} works out both cases.
+
+\subsection{The experiment}
+Fix $\rho>0$, $\rho\ne1$. In each round choose a subset $S\subseteq\{1,\ldots,n\}$ of size at most $k$ and replace $v_i$ by $\rho v_i$ for $i\in S$. Each round starts from the original simplex. Recompute the facets and apply \eqref{eq:pieces}, including the interior-foot condition. The subsets are chosen in advance. A design succeeds if passing every round is equivalent to pairwise orthogonality of the original edges for \emph{every} nondegenerate simplex. The empty subset is the baseline. In the required-baseline model it must occur and counts as one round. In the optional model it need not occur.
+
+\newpage
+\begin{theorem}[Exact counts]\label{th:counts}
+Let $d=\lfloor(\sqrt{8n+1}-1)/2\rfloor$ and $m_0=n-d$. The minimum number of rounds is given below, for every allowed multiplier $\rho$.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Edge budget & Required baseline & Optional baseline\\
+\midrule
+$k=1$ & $n-2$ & $n-2$\\
+$k=2$, $3\le n\le7$ & $n-2$ & $n-2$\\
+$k=2$, $n\ge8$ & $n-2$ & $n-3$\\
+$k\ge3$, $n=6$ & $4$ & $3$\\
+$k\ge3$, $n\ne6$ & $m_0$ & $m_0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+Sections~\ref{sec:reduction}--\ref{sec:two} prove the table. Section~\ref{sec:noise} treats a different question. For finite measurement errors we retain individual residuals. Theorem~\ref{th:angle} bounds angles under a specified calibration model.
+
+\subsection{Related ideas and scope}
+Tran \cite[Theorems 5.2--5.3]{tran} varies the projection subspace and tests a scalar identity involving the frame operator of unit edge directions. Here each round changes edge lengths, reconstructs the base and returns an entire vector of facet-volume residuals. The two test counts refer to different observations.
+
+Algebraically we recover a symmetric matrix with zero diagonal, also called a hollow matrix, from prescribed products. For general matrix families, see Halikias and Townsend \cite{ht} and Otto \cite{otto}. The kernel criterion below has a differential interpretation in factor analysis \cite{shapiro,dss}. It also uses the outer-product span familiar from extreme correlation matrices \cite{litam}. The unrestricted dimension threshold follows from the dimension formula of Drton, Sturmfels and Sullivant \cite[Theorem 2]{dss}. We impose a two-value alphabet and limit how many entries can change. We give explicit designs and matching obstructions under these rules. We make no priority claim for the resulting classifications.
+
+For bounded errors, the design objective is related to worst-case input design in set membership identification \cite{casini}. We keep the individual constraints in Section~\ref{box}. Theorem~\ref{sharp} concerns a norm constraint alone, Theorem~\ref{design} compares a fixed number of rounds, and Theorem~\ref{th:balance} allows extra rounds. Sections~\ref{frontier}--\ref{ratio} connect the intermediate costs to the combinatorics of omitted triples and to calibration variation. Section~\ref{pack} extends the last budgets to higher dimensions.
+
+\section{A matrix criterion}\label{sec:reduction}
+Put $V=[v_1\ \cdots\ v_n]$, $W=V^{-\mathsf T}$ with columns $w_i$, $G=W\T W$, and $E=G-\diag(G_{11},\ldots,G_{nn})$. Orthogonality is equivalent to $E=0$ since $V\T V=G^{-1}$. Let $s=\rho^{-1}$ and $c=s-1$. A round has vector $t=\one+c\one_S$, where $\one_S$ is the indicator of $S$. Collect the $m$ test vectors in $A=[t^{(1)}\ \cdots\ t^{(m)}]$.
+
+\begin{lemma}\label{lem:dual}
+A round passes exactly when $Et=0$. If its foot is interior, its relative residual is
+\begin{equation}\label{eq:res}
+ r_i(t)=\frac{B(t)P_i(t)}{S_i(t)^2}-1
+       =\frac{(Et)_i}{t_i G_{ii}} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+First take $t=\one$. Write $u=W\one$ and $C=n\vol_n(T)$. The base has equation $u\T x=1$ and the $i$th side has equation $w_i\T x=0$. The two heights give $B=C\norm{u}$ and $S_i=C\norm{w_i}$. The foot $u/\norm{u}^2$ has barycentric coordinates $G\one/(\one\T G\one)$. If all are positive, replacing vertex $v_i$ by the foot multiplies base volume by the $i$th coordinate, giving $P_i/B$. This proves \eqref{eq:res} in the baseline case.
+
+For general $t$, with $D=\diag(t)$, the new edge matrix is $VD^{-1}$ and the new dual Gram matrix is $DGD$. Substitution gives \eqref{eq:res}. Conversely, when $Et=0$, the row sums of $DGD$ equal its positive diagonal entries. The foot is therefore interior, and the formula proves that the round passes.
+\end{proof}
+
+\begin{example}[What a single round misses]
+In three dimensions the three off-diagonal entries $x,y,z$ satisfy $x+y=x+z=y+z=0$ when all pieces pass the baseline. Thus they vanish. Their sum alone can vanish at $(1,-1,0)$. In dimension four, $E=xy\T+yx\T$ with $x=e_1-e_4$ and $y=e_2-e_3$ is nonzero and satisfies $E\one=0$. These algebraic examples are realized geometrically by the perturbation below.
+\end{example}
+
+\begin{lemma}[Kernel criterion]\label{lem:kernel}
+Let $Z$ have columns forming a basis of $\ker A\T$, with rows $z_i\T$ and $r=n-\rank A$. The following are equivalent:
+\begin{enumerate}
+\item the design succeeds,
+\item the only hollow symmetric $E$ with $EA=0$ is zero,
+\item $\{z_i z_i\T:1\le i\le n\}$ spans the real symmetric $r\times r$ matrices.
+\end{enumerate}
+In particular, $r(r+1)/2\le n$ and $m\ge m_0$ for every successful design.
+\end{lemma}
+\begin{proof}
+Any nonzero hollow symmetric solution gives a counterexample by setting $G=I+\varepsilon E$ and $V=G^{-1/2}$ for sufficiently small $\varepsilon>0$. The converse follows from Lemma~\ref{lem:dual}. For symmetric $E$, $EA=0$ means that the image of $E$ lies in the column space of $Z$. Projecting on both sides gives $E=ZQZ\T$ with $Q$ symmetric, unique since $Z$ has full column rank. Its diagonal vanishes exactly when $z_i\T Qz_i=0$ for every $i$. Use the trace inner product and count dimensions.
+\end{proof}
+
+For comparison with \cite{shapiro,dss}, the differential of $(A,x)\mapsto AA\T+\diag(x)$ has image consisting of $AX\T+XA\T+\diag(y)$. Its orthogonal complement is precisely the space in item 2. General-position arguments alone need not produce a two-value design.
+
+\begin{lemma}[Repeated records]\label{lem:repeat}
+When $m\le n-3$, proportional rows of $A$ prevent success.
+\end{lemma}
+\begin{proof}
+Take nonzero $x\in\ker A\T$ supported on those two positions. There is also nonzero $y\in\ker A\T$ supported on the remaining $n-2>m$ positions. Then $xy\T+yx\T$ violates item 2 of Lemma~\ref{lem:kernel}.
+\end{proof}
+
+\section{Six edges and three rounds}\label{sec:six}
+The \emph{record} of an edge is its binary membership vector in the chosen sets. Distinct records are a separating-system condition \cite{wegener}. In dimension six an extra restriction suffices.
+
+\begin{theorem}\label{th:six}
+A three-round design in dimension six succeeds if and only if all six records are distinct and the two records $000,111$ do not occur together.
+\end{theorem}
+\begin{proof}
+Both forbidden cases give proportional rows. For sufficiency, let $F(M)$ for a $6\times3$ matrix denote the determinant obtained by replacing each row $(x,y,z)$ by $(x^2,xy,xz,y^2,yz,z^2)$. We first show that $F(A)\ne0$ implies success.
+
+Nonvanishing implies full column rank. After row permutation and invertible column operations, write $A=\binom{I}{C}$ and take $Z=\binom{-C\T}{I}$. Those operations preserve nonvanishing because invertible coordinate changes act invertibly on quadratic forms. Expanding along the three identity rows reduces both determinants, up to sign, to evaluating $(yz,xz,xy)$ on the rows of $C$ and $C\T$, respectively. In each term the six factors occupy the complement of a permutation of the nine positions. Transposition inverts the permutation without changing its sign. Thus $F(Z)\ne0$, as required by Lemma~\ref{lem:kernel}.
+
+Scale a constant row, if present, to $(1,1,1)$. There are now seven possible directions: this one and the six nonconstant rows with entries in $\{1,s\}$. For six distinct directions, expansion gives
+\[
+ |F(A)|=\begin{cases}
+ |s-1|^9(s+1)^3 & \text{if the constant direction is absent},\\
+ |s-1|^8(s+1)^2 & \text{otherwise}.
+ \end{cases}
+\]
+Here $A$ denotes the row-normalized representative. For an explicit way to check the expansion, write each entry as $s^{b_j}$ with $b_j\in\{0,1\}$. The six exponents in that row are $2b_1,b_1+b_2,b_1+b_3,2b_2,b_2+b_3,2b_3$. Sum the signed monomials over the $6!$ permutations. The accompanying integer check verifies these polynomial identities coefficient by coefficient. Neither value vanishes for admissible $s$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=.57cm,font=\small]
+\foreach \x in {1,...,6}{\node at (\x,0){$v_{\x}$};}
+\foreach \y in {1,2,3}{\node[anchor=east] at (.3,-\y){Round $\y$};
+\foreach \x in {1,...,6}{\draw[gray] (\x,-\y) circle (.107cm);}}
+\foreach \x/\y in {1/1,5/1,6/1,2/2,4/2,6/2,3/3,4/3,5/3}{\fill[sea](\x,-\y) circle (.125cm);}
+\foreach \x/\s in {1/100,2/010,3/001,4/011,5/101,6/110}{\node[sea]at(\x,-4){\texttt{\s}};}
+\end{tikzpicture}
+\caption{A successful six-edge design. Filled circles mark the edges multiplied by $\rho$ in that round. Each round begins at the original lengths.}\label{fig:design}
+\end{figure}
+
+A mandatory baseline leaves only four distinct records in three rounds. Without it, Figure~\ref{fig:design} achieves three rounds. For labeled edges and unordered rounds there are $(1+6\cdot2)6!/3!=1560$ successful designs. The first term omits both constants. The second replaces one nonconstant record by either constant. Requiring at most three changes per round forbids replacing a nonconstant by $111$, leaving $7\cdot6!/3!=840$ designs. The division is valid since no successful design repeats a round.
+\section{Designs with a required baseline}\label{sec:base}
+Subtract the baseline column from each remaining column and divide by $c$. Thus $x\in\ker A\T$ satisfies $\sum_i x_i=0$ and $\sum_{i\in S}x_i=0$ for every changed group $S$.
+
+\begin{proposition}\label{prop:base}
+With a baseline, groups of size at most two require exactly $n-2$ rounds. When groups of size three are available, every nonbaseline round can change exactly three edges while attaining the corresponding count in Theorem~\ref{th:counts}.
+\end{proposition}
+\begin{proof}
+For the lower bound with groups of size at most two, temporarily remove the total-sum equation. A singleton sets one coordinate to zero. A pair forces opposite values along an edge of a graph. On each connected component the values are either forced to zero or determined by one parameter with alternating signs, as in the unsigned incidence matrix criterion \cite{signless}. Isolated vertices count as components.
+
+If $m<n-2$, the $m-1$ remaining equations leave at least four free components. Pair four such components into two disjoint pairs. On each pair choose a nonzero solution satisfying the total-sum equation. These disjointly supported solutions give a counterexample as in Lemma~\ref{lem:repeat}. Conversely, change the first $n-3$ edges one at a time. Subtracting the baseline forces those columns of $E$ to vanish. The remaining three-by-three block has zero row sums and is zero.
+
+For triples, the lower bounds follow from Lemma~\ref{lem:kernel} and Theorem~\ref{th:six}. For $n=3$ the baseline suffices. For $n=4$ add the group $123$, where digits denote distinct edge labels. For $n=5$ add $345,245$. For $n=6$ add $123,124,125$. In dimension four the first three coordinates sum to zero and the fourth vanishes. In dimension five $x_2=x_3=-x_1$ and $x_4+x_5=x_1$. In dimension six $x_3=x_4=x_5=-x_1-x_2$ and $x_6=2(x_1+x_2)$. In each kernel two free coordinates and their sum up to sign suffice to determine every quadratic form.
+
+For $n\ge7$, put $N=d(d+1)/2$. Label the first $N$ edges by $1,\ldots,d$ and by the unordered pairs $[ij]$ with $1\le i<j\le d$. The standard group is $\{i,j,[ij]\}$.
+
+\emph{If $n>N$,} use all standard groups, reserve one extra edge, and group each other extra edge with $1,2$. This gives $1+\binom d2+n-N-1=n-d$ rounds. The reserved coordinate enforces the total sum. The first $d$ coordinates are free and $x_{[ij]}=-x_i-x_j$. A quadratic form vanishing on all these row directions has zero diagonal and then zero off-diagonal entries.
+
+\emph{If $n=N$,} we have $d\ge4$. Omit the group $\{1,2,[12]\}$. The total sum forces
+\[
+ x_{[12]}=(d-3)(x_1+x_2)+(d-2)\sum_{j=3}^d x_j .
+\]
+The remaining groups determine all entries except $Q_{12}=Q_{21}$ in the quadratic form of Lemma~\ref{lem:kernel}. The last equation is $2(d-3)^2Q_{12}=0$. This design uses $\binom d2=n-d$ rounds.
+\end{proof}
+
+\section{Optional baselines and pairs}\label{sec:two}
+With singletons only, at most $m+1$ distinct records occur. Lemma~\ref{lem:repeat} therefore rules out $m\le n-3$. We give the remaining argument for pairs.
+
+\begin{proposition}\label{prop:pairs}
+When $k=2$ and the baseline is optional, the optimal count is $n-2$ up to dimension seven and $n-3$ thereafter.
+\end{proposition}
+\begin{proof}
+A design containing a baseline is covered by Proposition~\ref{prop:base}. Otherwise let
+\[
+ b=-\frac{\sum_i x_i}{2c},\qquad y_i=x_i-b,\qquad x\in\ker A\T .
+\]
+A pair imposes $y_i=-y_j$ and a singleton imposes $y_i=b$. If $b$ vanishes identically on the kernel, adding a baseline does not change it, so $m+1\ge n-2$. Assume henceforth that $b$ does not vanish identically.
+
+In the graph of pairs, odd cycles force $y=0$ throughout their component. A component containing a singleton has values $\pm b$, with consistent signs by assumption. Each remaining bipartite component gives values $\pm a_j$ for one parameter $a_j$. Include untouched vertices among these components. If their total number is $q$, then
+\[
+ (n+2c+f)b+\sum_{j=1}^q \Delta_j a_j=0 ,
+\]
+where $f$ is the signed count of the fixed $\pm b$ positions and $\Delta_j$ the difference of the two part sizes in component $j$. Without fixed positions $n+2c>0$. Otherwise at least one sign is positive, so $n+f\ge2$ and $c>-1$ ensures positivity again. This equation determines $b$, making $r=q$. The possible coordinate forms $0,b,2b,b\pm a_j$ give at most $2r+1$ nonzero directions up to scaling. Lemma~\ref{lem:kernel} implies $r(r+1)/2\le2r+1$, hence $r\le3$ and $m\ge n-3$.
+
+If $m=n-3$, distinct records require at least $2n-2-m$ ones, since at most one record is zero and at most $m$ have weight one. Thus $2n-2-m\le2m$, requiring $n\ge7$. Equality in dimension seven forces four weight-one records, two weight-two records and one zero record. The weight-two records have disjoint supports since each round changes exactly two edges. The graph consists of two paths of length two and an isolated vertex. The endpoints of each path agree, giving at most five row directions where at least six are necessary.
+
+For $n\ge8$, use the four pairs $\{1,2\},\{1,3\},\{4,5\},\{4,6\}$ and all singletons from $8$ to $n$. Leave edge $7$ unchanged. There are $n-3$ rounds. The two centers have coordinates $b-u_1,b-u_2$ and their leaves $b+u_1,b+u_2$, respectively. Set $x_7=b+u_3$ and all remaining coordinates to $2b$. Then
+\[
+ b=-\frac{u_1+u_2+u_3}{2n-7+2c}=\beta\T u .
+\]
+Every component of $\beta$ is nonzero. A quadratic form vanishing on all row directions satisfies $\beta\T Q\beta=0$ by a singleton. The two paths imply $Q_{11}=Q_{22}=0$ and $(Q\beta)_1=(Q\beta)_2=0$ by adding and subtracting the equations for opposite signs. Hence $(Q\beta)_3=0$, and edge $7$ gives $Q_{33}=0$. The three equations $Q\beta=0$ for the remaining entries have determinant $-2\beta_1\beta_2\beta_3\ne0$. This proves success.
+\end{proof}
+
+Together with the six-edge classification and the baseline constructions, this proves Theorem~\ref{th:counts}.
+
+\section{How small residuals control angles}\label{sec:noise}
+Raw differences $BP_i-S_i^2$ scale as length to the power $2(n-1)$. Shrinking an arbitrary nonright simplex preserves all its angles while making these differences arbitrarily small. Even normalizing by $B^2$ can fail near degeneracy.
+
+\begin{example}\label{ex:deg}
+In dimension three let $0<a<1$, $D_\delta=\diag(\delta,\delta,1)$, and
+\[
+ G_\delta=D_\delta\begin{pmatrix}1&a&0\\a&1&0\\0&0&1\end{pmatrix}D_\delta .
+\]
+Take $V=G_\delta^{-1/2}$. The first two edges have cosine $-a$, independent of $\delta$. For every fixed positive test vector $t$ all feet are interior and the first two differences divided by $B(t)^2$ both equal $a\delta^2 t_1t_2/(t\T G_\delta t)$, which tends to zero. The third difference is zero. This defeats any fixed finite design using that normalization without shape control.
+\end{example}
+
+\subsection{An observable linear system}
+Use the relative residual in \eqref{eq:res} and assume all tested feet are interior. Write $d_i=\sqrt{G_{ii}}$, $D_0=\diag(d_i)$ and
+\[
+ D_0^{-1}GD_0^{-1}=I+H,\qquad h=(H_{ij})_{i<j}.
+\]
+Only ratios of the $d_i$ are needed. They equal the ratios of the original side volumes, and any round gives $d_i/d_j=S_i(t)t_j/(S_j(t)t_i)$ by the height formula. Thus the optional model needs no additional baseline.
+
+Stack the $nm$ residuals into $y$ in edge-major order. Define a linear map $M$ by
+\begin{equation}\label{eq:M}
+ (Mh)_{i\ell}=\sum_{j\ne i}H_{ij}
+ \frac{d_j t^{(\ell)}_j}{d_i t^{(\ell)}_i}.
+\end{equation}
+Equation \eqref{eq:res} gives $y=Mh$ exactly. Since $Mh=0$ is equivalent to $(D_0HD_0)A=0$, $M$ has full column rank precisely for successful designs. In particular its smallest singular value $\sigma$ is positive for any fixed positive calibration of such a design.
+
+\begin{theorem}[Angle certificate]\label{th:angle}
+Suppose $\|\widehat y-y\|_2\le\eta$ and the calibrated operator $\widehat M$ satisfies $\|\widehat M-M\|_2\le\tau$ in spectral norm. Assume $\widehat\sigma=\sigma_{\min}(\widehat M)>\tau$ and set
+\[
+ u=\frac{\|\widehat y\|_2+\eta}{\widehat\sigma-\tau},\qquad
+ \alpha=1-\frac2n .
+\]
+If $u<1/\sqrt{1+\alpha}$, then the angles between the original edges satisfy
+\begin{equation}\label{eq:angle}
+ \max_{i<j}|\theta_{ij}-\pi/2|
+ \ \le\ \arcsin\!\left(\frac{u}{\sqrt{1-\alpha u^2}}\right).
+\end{equation}
+The angles are in radians. Outside this range we assert only the trivial bound $\pi/2$.
+\end{theorem}
+\begin{proof}
+By the triangle inequality, $(\widehat\sigma-\tau)\|h\|_2\le\|Mh\|_2\le\|\widehat y\|_2+\eta$. The edge Gram matrix is $D_0^{-1}(I+H)^{-1}D_0^{-1}$, so its correlations are those of $(I+H)^{-1}$. Let $p=\lambda_{\max}(H)$ and $-q=\lambda_{\min}(H)$. Both $p$ and $q$ are nonnegative by zero trace, and $q<1$.
+
+For a positive definite matrix with eigenvalues between $l$ and $L$, any two-coordinate correlation has absolute value at most $(L-l)/(L+l)$, a case of the Wielandt inequality \cite{wielandt}. Indeed, in a two-by-two principal block with eigenvalues $a\le b$, the product of diagonal entries is at most $(a+b)^2/4$. The squared correlation is one minus $ab$ divided by that product, hence at most $(b-a)^2/(a+b)^2$. Apply the Rayleigh bounds $l\le a\le b\le L$.
+
+For $(I+H)^{-1}$ the extreme bounds are $1/(1+p)$ and $1/(1-q)$. Put $x=(p+q)/2$, $z=(p-q)/2$. Every absolute cosine is at most $w=x/(1+z)$. The other $n-2$ eigenvalues of $H$ sum to $-2z$, so Cauchy--Schwarz gives
+\[
+ 2u^2\ge 2\|h\|_2^2=\|H\|_F^2
+ \ge p^2+q^2+\frac{4z^2}{n-2}
+ =2\left(x^2+\frac{z^2}{\alpha}\right).
+\]
+Since $w=x-wz$, a second application gives $w^2\le u^2(1+\alpha w^2)$. Rearranging and using $|\theta-\pi/2|=\arcsin|\cos\theta|$ proves the claim.
+\end{proof}
+\subsection{From instrument errors to tolerances}
+Suppose every reported $B,P_i,S_i$ differs from its true value by a relative error of at most $\delta<1$, the multipliers are exact, and the foot is certified interior (see Section~\ref{foot}). Set $K=(1+\delta)/(1-\delta)$. The ratio of reported to true $BP_i/S_i^2$ lies in $[K^{-2},K^2]$. Thus one can take
+\[
+ \eta=(K^2-1)\|\one+\widehat y\|_2,\qquad
+ \tau=(K-1)\|\widehat M\|_F ,
+\]
+where $\widehat M$ uses the measured side ratios from a single round. Indeed, each nonzero matrix entry changes by a factor in $[K^{-1},K]$ and the Frobenius norm dominates the spectral norm. These bounds are conservative. An unverified interior foot or uncertainty in the multipliers requires separate analysis.
+
+\subsection{A sharp first-order constant}
+For fixed positive ratios $d_i/d_j$, let $M^\dagger$ be the Moore--Penrose left inverse of $M$. Define
+\[
+ L_*=\max_{i<j}\|(M^\dagger)_{ij,:}\|_2 .
+\]
+\begin{proposition}
+Among realizable exact residuals, the best first-order coefficient for the maximum angle error near orthogonality is $L_*$. More precisely, for fixed $A,D_0$ with $M$ injective,
+\[
+ \lim_{\epsilon\downarrow0}\sup_{0<\|y\|_2\le\epsilon}
+ \frac{\max_{i<j}|\theta_{ij}-\pi/2|}{\|y\|_2}=L_* ,
+\]
+where the supremum ranges over simplices with the specified calibration.
+\end{proposition}
+\begin{proof}
+Expand $(I+H)^{-1}=I-H+O(\|h\|_2^2)$. The diagonal correction is of second order. Therefore $\theta_{ij}-\pi/2=H_{ij}+O(\|h\|_2^2)$ uniformly over the finitely many pairs. Now $h=M^\dagger y$. The transpose of each row of $M^\dagger=(M\T M)^{-1}M\T$ belongs to the range of $M$. Choose $y$ in the direction of a row attaining $L_*$, transposed, and shrink its norm to zero. The resulting $G=D_0(I+H)D_0$ is positive definite for sufficiently small residuals. Every foot remains interior by continuity from $H=0$, so $V=G^{-1/2}$ realizes these residuals. This proves sharpness.
+\end{proof}
+
+\section{Comparing designs by their spectral bounds}\label{sec:checks}
+Suppose $n=6$, $\rho=1/2$, and the $d_i$ are equal. Take $\eta=\tau=0$ and suppose every true relative residual has absolute value at most $10^{-3}$. Then $u\le \sqrt{18}\,10^{-3}/\sigma$. Table~\ref{tab:scores} compares all successful types up to permutations of edges and rounds. Here weight counts the ones in a record. In the first row the six records are all nonconstant. To obtain another row replace one indicated record by the constant shown. The last column is an upper bound evaluated numerically, not a measured error.
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Replacement & Max.\ changes & $\sigma$ & $L_*$ & Bound (degrees)\\
+\midrule
+None (Figure~\ref{fig:design}) & 3 & 0.07337 & 5.26379 & 3.319\\
+Weight one by $000$ & 3 & 0.11868 & 5.15010 & 2.050\\
+Weight one by $111$ & 4 & 0.19973 & 2.89877 & 1.218\\
+Weight two by $000$ & 3 & 0.14450 & 4.54390 & 1.683\\
+Weight two by $111$ & 4 & 0.23258 & 2.70416 & 1.046\\
+\bottomrule
+\end{tabular}
+\caption{Conditioning for equal side volumes. Angular bounds are rounded upward to $0.001^\circ$. The local constant is in radians per unit residual norm.}\label{tab:scores}
+\end{table}
+
+With a three-edge budget, replace $011$ in Figure~\ref{fig:design} by $000$. The groups become $\{1,5,6\}$, $\{2,6\}$ and $\{3,5\}$. This gives the smallest certified bound in this table under that budget. Leaving edge four unchanged improves both conditioning scores. These comparisons depend on the calibration, error model and multiplier. In particular, as $\rho\to1$ the columns of $A$ coalesce and in this six-dimensional example $\sigma\to0$, even though every nonunit multiplier gives exact identifiability.
+
+\paragraph{Exact checks.}
+The companion script \texttt{verify001b.py} expands the seven determinants in Theorem~\ref{th:six} as integer polynomials. For each distinct set of row records up to edge permutation it compares direct elimination on the hollow unknowns with the kernel test. Across $45\,760$ unordered three-round multisets on six labeled edges, $1\,560$ succeed. With at most three changes per round, $840$ of $13\,244$ succeed. None of the $35\,960$ four-round multisets on seven edges with at most two changes succeeds. The script also checks designs in dimensions $3$ through $40$ for four multipliers.
+
+\paragraph{Numerical checks.}
+The script \texttt{stability.py} produces Table~\ref{tab:scores}. For 200 additional six-dimensional examples it computes projected vertices directly and obtains facet volumes from singular values of edge-difference matrices. It checks \eqref{eq:M} and \eqref{eq:angle} against angles from the original edges. These floating-point checks illustrate the analysis. The count and angle theorems use the arguments above.
+
+\section{A sharp bound from a single norm}
+Recall the calibrated $H$ from Section~\ref{sec:noise}. Write $C=I+H$ and $K=C^{-1}$ for the rest of the paper. These letters are local to the stability analysis. Every positive definite correlation matrix $C$ occurs by taking $V=(D_0CD_0)^{-1/2}$. Its largest absolute full partial correlation satisfies
+\begin{equation}\label{q}
+ q(C)=\max_{i<j}\frac{|K_{ij}|}{\sqrt{K_{ii}K_{jj}}},
+ \qquad \max_{i<j}|\theta_{ij}-\pi/2|=\arcsin q(C).
+\end{equation}
+The value $u$ in Theorem~\ref{th:angle} bounds $g=\|h\|_2$. We now find the strongest possible conclusion from this information alone. 
+Let $g^2=\sum_{i<j}H_{ij}^2=\norm{H}_F^2/2$. Define
+\[
+ \gamma=\frac{\sqrt5-1}{2},\qquad m=n-2,\qquad k=\frac{2(m-1)}m .
+\]
+\begin{theorem}\label{sharp}
+For $0\le r<1$, the minimum of $g^2$ over positive definite correlation matrices with $q(C)\ge r$ is
+\begin{equation}\label{energy}
+ f_n(r)=\begin{cases}
+ r^2,& 0\le r\le\gamma,\\[2pt]
+ \displaystyle r^2-\frac{(r(1+r)-1)^2}{(1+r)^2-k},&\gamma<r<1 .
+ \end{cases}
+\end{equation}
+It is attained with $q(C)=r$. The function increases strictly to $n/[2(n-1)]$.
+\end{theorem}
+
+Consequently if $g\le u$, the sharp bound on $q$ is $u$ for $u\le\gamma$, then $f_n^{-1}(u^2)$ up to the limiting threshold, and the supremum is $1$ thereafter. This statement concerns the norm constraint alone. Replacing a list of measurements by a bound on $g$ can discard useful information.
+
+\begin{figure}[ht]\centering\includegraphics[width=.78\linewidth]{envelope.pdf}
+\caption{In dimension six, $u=0.5$ guarantees at most $30^\circ$ of deviation. The earlier trace estimate gives approximately $33.21^\circ$. The dotted line marks the change of extremizer.}\end{figure}
+
+
+\begin{proof}
+Permute a pair with inverse correlation of magnitude at least $r$ to the first two coordinates. Partition
+\[
+ C=\begin{pmatrix}1&h_0&a\T\\h_0&1&b\T\\a&b&W\end{pmatrix},
+ \qquad A=a\T W^{-1}a,\quad B=b\T W^{-1}b,\quad \lambda=\lambda_{\min}(W).
+\]
+Here $B$ is a scalar local to this proof. The two-by-two Schur complement has diagonal $1-A,1-B>0$. Its inverse is the corresponding block of $K$. Thus
+\[
+ |h_0-a\T W^{-1}b|\ \ge\ r\sqrt{(1-A)(1-B)} .
+\]
+Write $x=(A+B)/2$ and $p=\sqrt{AB}$. When $x\le r/(1+r)$, we have $2x<1$. Cauchy--Schwarz gives
+\[
+ |h_0|\ge r\sqrt{1-2x+p^2}-p\ge r-(1+r)x .
+\]
+The middle expression decreases in $p$ and $p\le x$. For arbitrary $x$, put $z=\min(x,r/(1+r))$. The last bound with $z$ holds also when its right side is zero. Moreover $\norm a^2+\norm b^2\ge2\lambda z$.
+
+For $m>1$, the eigenvalues of $W-I$ sum to zero. One equals $\lambda-1$. The sum of squares of the others is at least $(1-\lambda)^2/(m-1)$. Therefore the upper-triangular energy of $W$ above its diagonal is at least $(1-\lambda)^2/k$. Completing the square gives
+\[
+ 2\lambda z+(1-\lambda)^2/k\ \ge\ 2z-kz^2.
+\]
+For $m=1$ the same conclusion follows from $W=[1]$, $k=0$. In both cases,
+\begin{equation}\label{quadratic}
+ g^2\ \ge\ \min_{0\le z\le r/(1+r)}
+       \bigl\{[r-(1+r)z]^2+2z-kz^2\bigr\}.
+\end{equation}
+The derivative at zero is $2[1-r(1+r)]$. At the right endpoint it is $2(1-k r/(1+r))>0$. The derivative is affine, so the minimum is at zero if $r\le\gamma$. Otherwise the minimizer is
+\[
+ z_*=\frac{r(1+r)-1}{(1+r)^2-k}.
+\]
+Substitution yields \eqref{energy}. Above $\gamma$, differentiation at the interior minimum gives $f_n'(r)=2[r-(1+r)z_*](1-z_*)>0$. The limit follows by setting $r=1$ in the second branch. It remains to realize equality.
+
+
+\paragraph{Attainment.}
+Take $z=0$ on the first branch and $z=z_*$ on the second. Let $v=\one/\sqrt m$, $\lambda=1-kz$, and choose $W=[1]$ for $m=1$. Otherwise set
+\[
+ W=\lambda vv\T+\left(1+\frac{1-\lambda}{m-1}\right)(I-vv\T).
+\]
+It has diagonal one, $Wv=\lambda v$, and $\lambda>0$. Set $a=-b=\sqrt{\lambda z}\,v$ and $h_0=r-(1+r)z$. The Schur complement becomes
+\[
+ (1-z)\begin{pmatrix}1&r\\r&1\end{pmatrix}.
+\]
+It is positive definite, and the first pair has absolute inverse correlation $r$. Each energy inequality is an equality. No other pair can have a larger value by strict monotonicity of the lower bound. \end{proof}
+
+\section{Retaining separate residual tolerances}\label{box}
+Fix $M$ with full column rank and suppose $|y_{i\ell}|\le\epsilon$ for every entry. For each unordered pair $p$ define
+\begin{equation}\label{lp}
+ b_p=\max_{\norm{Mx}_\infty\le1}x_p .
+\end{equation}
+The feasible region is centrally symmetric and bounded. To certify $b_p$ it is enough to give a feasible $x$ and a vector $z$ with $M\T z=e_p$ and $\norm{z}_1=x_p$. Indeed any feasible $x'$ satisfies $x'_p=z\T Mx'\le\norm{z}_1$. The six-dimensional certificate data are rational. Each supplied primal and dual pair is checked by exact arithmetic.
+
+Set $\epsilon_0=1/1000$, and let $B_0$ have zero diagonal and off-diagonal entries $\epsilon_0 b_p$. Assume $\norm{B_0}_\infty<1$ in maximum row-sum norm. Define $F=(I-B_0)^{-1}$. These assumptions are checked separately for every design considered below.
+
+
+\subsection{A finite-error minimax comparison}
+For a design with test matrix $T=(t_{i\ell})$ and fixed ratios $d$, define $R_T(\epsilon)$ as the supremum of $q(C)$ over the positive definite correlation matrices satisfying the interior-foot condition and $\norm{Mh}_\infty\le\epsilon$. Minimizing this risk is equivalent to minimizing worst angular deviation by \eqref{q}.
+
+\begin{proposition}\label{sandwich}
+For $0<\epsilon\le\epsilon_0$ write $t=\epsilon/\epsilon_0$. Under the conditions of Section~\ref{box},
+\[
+ tL_T\le R_T(\epsilon)\le tU_T,\quad
+ L_T=\max_{i<j}\frac{2(2B_{0,ij}-F_{ij})}{F_{ii}+F_{jj}},\qquad
+ U_T=\max_{i<j}F_{ij}.
+\]
+\end{proposition}
+\begin{proof}
+Entrywise, $|H|\le tB_0$. The series for $K=(I+H)^{-1}$ converges absolutely by the row-sum assumption. Comparing terms as in matrix walk expansions \cite{walk} gives $|K_{ij}|\le tF_{ij}$ off the diagonal. Each $K_{ii}\ge1$ by the scalar Schur complement and $K_{ii}\le F_{ii}$ by the series. This proves the upper bound.
+
+For a fixed pair use the primal witness $x$ in \eqref{lp} and set $h=\epsilon x$. The row-sum bound gives positive definiteness by strict diagonal dominance. Every foot is interior by the row-sum formula in Lemma~\ref{lem:dual}, since $1+(Mh)_{i\ell}>0$. The first-order term has magnitude $tB_{0,ij}$ and terms of order two or more contribute at most $t^2(F_{ij}-B_{0,ij})$. Thus $|K_{ij}|\ge t(2B_{0,ij}-F_{ij})$. Use $\sqrt{K_{ii}K_{jj}}\le(F_{ii}+F_{jj})/2$ and maximize over pairs. A negative lower estimate is trivially valid.
+\end{proof}
+
+\heading{Discarding designs with indistinguishable edges}
+For six edges in three rounds let the binary record of an edge indicate in which rounds it is halved. Equal records or the simultaneous presence of $000$ and $111$ give proportional rows of $D_0T$. There exists nonzero $x\in\ker (D_0T)\T$ supported on those two indices, and nonzero $z$ in the same kernel supported on the other four. The hollow symmetric $H=xz\T+zx\T$ gives zero residuals. Scale it so its largest entry in magnitude is $0.03$. Then $\norm H_\infty\le0.15$ and $I+H$ is positive definite.
+
+For that largest pair the remaining four-by-four block has least eigenvalue at least $0.91$. The correction in the off-diagonal Schur complement is at most $4(0.03)^2/0.91$, while both diagonal entries are at most one. Hence $q(C)>0.025$ even at zero residual. These designs cannot win any comparison below.
+
+
+\subsection{Five certified design choices in six dimensions}
+\begin{theorem}\label{design}
+In dimension six consider three preselected rounds with at most three halvings per round, no mandatory baseline, and restoration before each round. For each row of Table~\ref{results}, the listed design minimizes $R_T(\epsilon)$ for every $0<\epsilon\le0.001$. It is unique up to permutations of rounds and edges of equal calibration.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}llrrcc@{}}
+\toprule
+Profile $d$ & Groups & Classes & Ties & Winning interval & Rival floor\\
+\midrule
+111111 & 12 / 34 / 135 & 3 & 360 & $[0.8496,0.8689]$ & $1.0179$\\
+111112 & 12 / 34 / 135 & 10 & 60 & $[0.5388,0.5498]$ & $0.5658$\\
+222221 & 12 / 36 / 134 & 10 & 120 & $[0.6943,0.7140]$ & $0.8561$\\
+111122 & 12 / 34 / 135 & 22 & 24 & $[0.6212,0.6391]$ & $0.7123$\\
+111222 & 12 / 34 / 145 & 30 & 36 & $[0.5765,0.5948]$ & $0.7775$\\
+\bottomrule
+\end{tabular}
+\caption{Angles in degrees at $\epsilon_0$, rounded outward. Digits in the profile are side-volume ratios in edge order. Group 135 means halve edges 1, 3 and 5 together. Ties count labeled winners ignoring round order. Classes count the surviving orbits.}\label{results}
+\end{table}
+\begin{figure}[ht]\centering\includegraphics[width=.78\linewidth]{designs.pdf}
+\caption{Each winning interval lies strictly to the left of the lower bound for all inequivalent competitors. The strict gap certifies the choice.}\end{figure}
+
+\begin{proof}[Proof with rational certificates]
+There are $1+6+15+20=42$ allowed subsets and $\binom{44}{3}=13244$ unordered multisets of three rounds. The repeated-direction screen in this section leaves 840. For each profile, sort the six rows consisting of the calibration and record, and take the lexicographically least list over the six column permutations. This exactly identifies the stated equivalence classes.
+
+For all $75$ representatives, the accompanying verifier checks the $15$ primal and dual pairs from \eqref{lp}. The dual identities imply full column rank. Rational arithmetic yields $U_{\rm win}<\min_{T\ {\rm rival}}L_T$ and $U_{\rm win}<1/40$ in every profile. Proposition~\ref{sandwich} applies with the same positive factor $t$ throughout the interval. Discarded designs exceed $1/40$. No rounded angles are used to compare risks.
+\end{proof}
+
+\heading{Where the improvement comes from}
+For equal side volumes the winning groups are equivalent to $\{1,5,6\},\{2,6\},\{3,5\}$ in Section~\ref{sec:checks}. Its spectral certificate at the specified tolerance was $1.683^\circ$. The new upper bound of $0.8689^\circ$ concerns the same design and the same tolerances. Almost all of the improvement comes from retaining the individual constraints in \eqref{lp}. A tighter guarantee does not mean that the physical angles changed.
+
+With $d=(1,1,1,1,1,2)$ the sixth edge should stay fixed. With $d=(2,2,2,2,2,1)$ the sixth edge must participate in a winning design. The assignment of edge labels matters even when the number of rounds and the costs of the operations are identical.
+
+\heading{What the comparison assumes}
+The theorem fixes the calibration ratios before choosing the groups. It does not charge a separate calibration round. The tolerance limits the true relative residual in \eqref{eq:M}, not the relative error of each individual volume measurement. If the measured residual magnitude is at most $a$ and each additive residual error is bounded by $b$, use $\epsilon=a+b$. Uncertainty in calibration must be handled separately. The five rows do not imply an optimal choice for an arbitrary profile.
+
+
+
+\heading{A preview of the accuracy threshold}
+Keeping the same six equal side volumes and the same tolerance, what can extra rounds buy? The following schedule gives a guarantee below $0.0634^\circ$. Section~\ref{general} proves that no shorter schedule does so under the same three-edge budget.
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=2.65cm,y=.61cm,font=\small]
+\foreach \row/\groups in {1/{1,2,3,4,5},2/{123,124,125,126,134},3/{135,136,145,146,156},4/{234,235,236,245,246},5/{256,345,346,356,456}}{
+ \foreach \g [count=\col] in \groups {
+ \pgfmathtruncatemacro{\rr}{5*(\row-1)+\col}
+ \ifnum\row=1 \def\shade{sea}\else\def\shade{ink}\fi
+ \node[fill=\shade!7,minimum width=2.48cm,minimum height=.52cm,text=\shade] at (\col,-\row) {\makebox[.78cm][l]{\scriptsize\sffamily R\rr}\makebox[.88cm][c]{\bfseries\ttfamily \g}};
+ }}
+\end{tikzpicture}
+\caption{A 25-round schedule. Each cell gives a round number and the labels to halve. Restore the original lengths after every cell. Each of the 20 triples appears once.}\label{fig:25}
+\end{figure}
+
+\clearpage
+\input{accuracy.tex}
+\clearpage
+\input{frontier.tex}
+\input{calibration.tex}
+\clearpage
+\input{structure.tex}
+\input{packing.tex}
+\clearpage
+\appendix
+\section{Reproducing the proofs}
+The files accompanying the manuscript separate the search for examples from the verification of bounds. The core verifiers run with the Python standard library and assertions enabled. Optional numerical experiments use the packages listed in \texttt{requirements.txt}. Run the scripts from the directory containing the certificate files.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Verification task\\
+\midrule
+\texttt{verify001b.py} & Determinants, classification and sparse designs\\
+\texttt{verify.py} & Rational witnesses for the five three-round profiles\\
+\texttt{check\_table.py} & Outward rounding of the three-round intervals\\
+\texttt{accuracy.py} & Cyclic construction and missing-round examples\\
+\texttt{frontier.py} & Nine blocks of budgets, dual proofs and angle targets\\
+\texttt{cross.py} & Separate covering check with all labels present\\
+\texttt{audit.py} & Omitted triples, 540 schedules and perturbation tests\\
+\texttt{examples.py} & Squared facet volumes and projected pieces in Appendix~\ref{examples}\\
+\texttt{packing.py} & Four-set designs and witnesses in dimensions 6 through 12\\
+\texttt{weighted.py} & Rational checks after numerical optimization\\
+\texttt{stability.py}, \texttt{envelope.py} & Numerical checks of the geometry and sharp bound\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Scope of the Lean checks.}
+The accompanying file \texttt{Simplex.lean} uses Lean 4.19.0 with its standard library. The kernel checks the integer row inequalities behind the $11/10$ bound, their combination for two unequal budgets, and one inequality in the missing-singleton perturbation. Clearing denominators transfers the integer inequalities to rational data. The file also checks that exactly 42 rounds are available, and computes the exact lists of failing rounds for the two witnesses of Theorem~\ref{th:25}. Label $i$ is represented by bit $i-1$, so $28$ encodes $\{3,4,5\}$. The companion \texttt{Audit.lean} checks the $8/7$ row inequality and all five violation lists in Table~\ref{obs}. Each file contains six local theorems. The general geometry, all real-valued arguments and the full covering calculation remain outside these Lean files.
+
+\paragraph{Provenance.}
+This manuscript grew out of the author's observation that projected pieces partition the opposite facet. OpenAI ChatGPT assisted with derivations, literature searches, English drafting and computational checks. This preprint has not been independently peer reviewed. No priority claim is made.
+\section{A rational check on the conditioning table}
+At $\rho=1/2$ with equal calibration, every entry of $2M$ is an integer. To check a proposed lower bound $a/10^7$ on $\sigma$, test positive definiteness of
+\[
+  10^{14}(2M)^{\mathsf T}(2M)-4a^2 I.
+\]
+The five values of $a$ in table order are $733717$, $1186840$, $1997279$, $1444984$ and $2325832$. The script uses exact rational elimination to check that all pivots are positive. Increasing each corresponding $a$ by one makes the test fail. These brackets certify the ordering of the five singular values. The reported local constants use floating-point pseudoinverses.
+
+\input{examples.tex}
+\clearpage
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{alvarez}
+S. A. Alvarez,
+\href{https://www.cs.bc.edu/alvarez/NDPyt.pdf}{Note on an $n$-dimensional Pythagorean theorem}.
+\bibitem{signless}
+D. Cvetkovi\'c, P. Rowlinson and S. K. Simi\'c,
+\href{https://doi.org/10.1016/j.laa.2007.01.009}{Signless Laplacians of finite graphs},
+\emph{Linear Algebra Appl.} 423 (2007), 155--171.
+\bibitem{dss}
+M. Drton, B. Sturmfels and S. Sullivant,
+\href{https://arxiv.org/abs/math/0509390}{Algebraic factor analysis: tetrads, pentads and beyond},
+\emph{Probab. Theory Related Fields} 138 (2007), 463--493.
+\bibitem{ht}
+D. Halikias and A. Townsend,
+\href{https://arxiv.org/abs/2212.09841}{Structured matrix recovery from matrix-vector products}, arXiv:2212.09841.
+\bibitem{litam}
+C.-K. Li and B.-S. Tam,
+\href{https://doi.org/10.1137/S0895479892240683}{A note on extreme correlation matrices},
+\emph{SIAM J. Matrix Anal. Appl.} 15 (1994), 903--908.
+\bibitem{wielandt}
+M. Lin and G. Sinnamon,
+\href{https://arxiv.org/abs/1201.6294}{The generalized Wielandt inequality in inner product spaces}, arXiv:1201.6294.
+\bibitem{mandolesi}
+A. L. G. Mandolesi,
+\href{https://arxiv.org/abs/1905.08057}{Projection factors and generalized real and complex Pythagorean theorems}, arXiv:1905.08057.
+\bibitem{otto}
+S. E. Otto,
+\href{https://doi.org/10.5281/zenodo.7916776}{A note on recovering matrices in linear families from generic matrix-vector products}, Zenodo (2023).
+\bibitem{shapiro}
+A. Shapiro,
+\href{https://doi.org/10.1007/BF02296274}{Rank-reducibility of a symmetric matrix and sampling theory of minimum trace factor analysis},
+\emph{Psychometrika} 47 (1982), 187--199.
+\bibitem{wegener}
+I. Wegener,
+\href{https://doi.org/10.1016/0012-365X(79)90101-8}{On separating systems whose elements are sets of at most $k$ elements},
+\emph{Discrete Math.} 28 (1979), 219--222.
+\bibitem{casini} M. Casini, A. Garulli and A. Vicino,
+\href{https://doi.org/10.1016/j.automatica.2006.01.006}{On input design in $\ell_\infty$ conditional set membership identification}, \emph{Automatica} 42 (2006), 815--823.
+\bibitem{herzet} C. Herzet, C. Soussen, J. Idier and R. Gribonval,
+\href{https://arxiv.org/abs/1211.7283}{Coherence-based partial exact recovery condition for OMP/OLS}, arXiv:1211.7283, Lemma 1.
+\bibitem{match} D. K\"uhn, D. Osthus and T. Townsend,
+\href{https://arxiv.org/abs/1304.6901}{Fractional and integer matchings in uniform hypergraphs}, arXiv:1304.6901.
+\bibitem{walk} D. M. Malioutov, J. K. Johnson and A. S. Willsky.
+\href{https://www.jmlr.org/papers/v7/malioutov06a.html}{Walk-sums and belief propagation in Gaussian graphical models}. Journal of Machine Learning Research 7 (2006), 2031--2064.
+\bibitem{tran} Q. H. Tran,
+\href{https://arxiv.org/abs/2609.01226}{A projection identity for simplices: sharp inequalities, converse results, and affine projections}, arXiv:2609.01226 (2026).
+\bibitem{hits} K. Chandrasekaran, R. Karp, E. Moreno-Centeno and S. Vempala,
+\href{https://arxiv.org/abs/1102.1472}{Algorithms for implicit hitting set problems}, arXiv:1102.1472 (2011).
+\bibitem{factor} H. Jia, A. Fan and R. Liu,
+\href{https://doi.org/10.1016/j.dam.2026.02.010}{Spectral radius and perfect matching in graphs with given fractional property}, \emph{Discrete Appl. Math.} 386 (2026), 255--263.
+\end{thebibliography}
+\end{document}

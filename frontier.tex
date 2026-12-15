@@ -1,0 +1,120 @@
+\section{The cost of precision in six dimensions}\label{frontier}
+Take equal original side volumes, $s=2$ and $k=3$. The baseline is optional. We select all rounds in advance. For a budget of $r$ rounds define
+\[
+ a_r=\min_{|\mathcal F|\le r}\Lambda(\mathcal F),\qquad
+ D_r(\epsilon)=\min_{|\mathcal F|\le r}\arcsin R_{\mathcal F}(\epsilon).
+\]
+Here $a_r$ is the slope at zero of $D_r$ in radians, since the collection of distinct families is finite. We report $D_r$ itself in degrees. Its minimizing family may depend on the tolerance.
+
+\begin{theorem}[Intermediate budgets]\label{th:front}
+The second column of Table~\ref{tab:front} gives the exact $a_r$. At $\epsilon=10^{-3}$, $D_r$ lies strictly between the two displayed endpoints. The last column gives a target for which the first budget in each row is necessary and sufficient.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}ccrrr@{}}
+\toprule
+Rounds $r$ & $a_r$ & Lower endpoint & Upper endpoint & Target\\
+\midrule
+4 & $5/2$ & 0.1432 & 0.1447 & 0.1450\\
+5 & $49/30$ & 0.0935 & 0.0942 & 0.0950\\
+6--8 & $3/2$ & 0.0859 & 0.0865 & 0.0870\\
+9--10 & $7/5$ & 0.0802 & 0.0807 & 0.0810\\
+11--13 & $5/4$ & 0.0716 & 0.0720 & 0.0720\\
+14 & $26/21$ & 0.0709 & 0.0713 & 0.0714\\
+15--18 & $29/24$ & 0.0692 & 0.0696 & 0.0700\\
+19--20 & $7/6$ & 0.0668 & 0.0672 & 0.0680\\
+21--24 & $8/7$ & 0.0654 & 0.0658 & 0.0660\\
+\bottomrule
+\end{tabular}
+\caption{Exact first-order costs and certified finite-error intervals in degrees. The targets are selected inside gaps between consecutive intervals. The slope can remain constant while the nonlinear risk decreases.}\label{tab:front}
+\end{table}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.94\linewidth]{frontier.pdf}
+\caption{Each dot represents an integer budget. The left panel shows the exact slopes. The right panel magnifies the angle intervals at higher budgets. The vertical segments are proof bounds.}\label{fig:front}
+\end{figure}
+
+\heading{Example}
+To guarantee a deviation below $0.0700^\circ$, halve edges 1 through 5 individually, then test all ten triples drawn from those same five labels. Restore each length after every round. The sixth edge stays fixed. The resulting 90 piece measurements suffice, whereas no preselected family of 14 rounds can offer this guarantee.
+
+\clearpage
+\subsection{Certificates for the nine plateaus}
+\begin{proof}[Proof of Theorem~\ref{th:front}, first-order part]
+The proof uses integer and rational certificates in \texttt{frontier.json}. For a block of budgets $[p,q]$ and a proposed value $a$, we prove $a_p\le a\le a_q$. Monotonicity then fills the block.
+
+\paragraph{Upper certificate.}
+For a specific $p$-round design the file supplies, for each of the 15 pairs $e$, a rational vector $z_e$ satisfying $M\T z_e=e_e$ and $\|z_e\|_1\le a$. Here $e_e$ denotes the coordinate unit vector. Equation~\eqref{lp} gives the bound. The vectors also imply full column rank. The following table specifies all the base schedules, with $J=\{1,2,3,4,5\}$, $L=\{1,\ldots,6\}$ and $\mathcal S(I)$ the singleton rounds on $I$.
+
+\begin{center}\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+$p$ & Rounds at the start of the block\\
+\midrule
+4 & $1,\ 12,\ 123,\ 456$\\
+5 & $\mathcal S(J)$\\
+6 & $\mathcal S(L)$\\
+9 & $\mathcal S(L)$ and $12,\ 34,\ 56$\\
+11 & $\mathcal S(J)$ and $123,\ 124,\ 345,\ 346,\ 156,\ 256$\\
+14 & $\mathcal S(J)$ and $12,\ 134,\ 234,\ 135,\ 235,\ 145,\ 245,\ 345,\ 126$\\
+15 & $\mathcal S(J)$ and all triples in $J$\\
+19 & $\mathcal S(J)$ and $12,\ 134,\ 234,\ 135,\ 235,\ 145,\ 245,\ 345,\ 136,\ 236,\ 146,\ 246,\ 156,\ 256$\\
+21 & $\mathcal S(J)$ and $12,\ 34,\ 123,\ 124,\ 135,\ 235,\ 145,\ 245,\ 136,\ 236,\ 146,\ 246,\ 156,\ 256,\ 356,\ 456$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For larger budgets within the block, append arbitrary unused rounds. The upper bound can only improve.
+
+\paragraph{Lower certificate.}
+Each seed is an integer denominator followed by 15 signed numerators in lexicographic pair order. They encode a symmetric hollow matrix $X$ with $\max_{i<j}|X_{ij}|\ge a$. Compute its set of violated rounds
+\[
+ B(X)=\left\{S:\ |S|\le3,\ \exists i,\quad
+      \left|\sum_j X_{ij}t_j(S)\right|>t_i(S)\right\}.
+\]
+A family with $\Lambda<a$ must intersect $B(X)$, since otherwise $X$ is feasible. Include all permutations of the labels. This is a hitting set formulation \cite{hits}. Across the nine blocks we use 48 seeds. In block order they produce
+$5160,570,750,795,435,400,120,165,35$ distinct sets, respectively.
+
+Both verifiers exhaust the search for a family of at most $q$ rounds meeting every set in its block. Here is the full branching rule. Maintain the unhit sets, the available rounds and the remaining budget. If an unhit set contains no available round, or if the budget is zero with any set unhit, discard the branch. Otherwise order the available elements of an unhit set and branch on the first one chosen, excluding all earlier ones. This partitions all possible completions. Hitting every set would invalidate the certificate. For speed one may discard a branch with more pairwise disjoint unhit sets than rounds left.
+
+The verifier \texttt{frontier.py} first reduces singleton and pair choices by relabeling. The separate \texttt{cross.py} reconstructs all rational matrices, uses a different indexing of rounds, and applies the branching argument directly with all labels present. Both computations exhaust the branches. This proves $a_q\ge a$.
+\end{proof}
+
+\clearpage
+\subsection{Transferring the certificates to finite errors}
+\begin{proposition}[Two signs]\label{th:signs}
+For each row of Table~\ref{tab:front}, let $\mu=\epsilon a_r$, where $0<\epsilon<1$ and $5\mu<1$. Then
+\begin{equation}\label{eq:finite}
+ \mu-\frac{12\mu^3}{1-9\mu^2}
+ \ \le\ \sin D_r(\epsilon)\ \le\ \frac{\mu}{1-4\mu}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The upper design has $|H_{ij}|\le\mu$ by the dual certificate. Apply the Schur complement estimate in Theorem~\ref{th:25}.
+
+For any family within the budget the lower certificate gives a feasible matrix. Scale it down if necessary, permute a largest entry to positions $1,2$, and choose its sign to obtain
+\[
+ H=\begin{pmatrix}0&\mu&u\T\\\mu&0&v\T\\u&v&W\end{pmatrix},
+ \qquad |H_{ij}|\le\mu,\qquad \|Mh\|_\infty\le\epsilon .
+\]
+Both $I+H$ and $I-H$ are positive definite by strict diagonal dominance. The row sums of the rescaled dual Gram matrices are positive because $\epsilon<1$, so both signs give admissible simplices. The two off-diagonal Schur entries are
+\[
+ d_+=\mu-u\T(I+W)^{-1}v,\qquad
+ d_-=-\mu-u\T(I-W)^{-1}v .
+\]
+Both diagonal entries of either Schur complement lie in $(0,1]$. Taking the inverse of a two-by-two matrix preserves the absolute normalized correlation. Thus the larger of the two risks for this pair is at least
+\[
+ \tfrac12|d_+-d_-|
+ =\big|\mu+u\T W(I-W^2)^{-1}v\big|
+ \ \ge\ \mu-\frac{(2\mu)^2\,3\mu}{1-9\mu^2}.
+\]
+We used $\|u\|_2,\|v\|_2\le2\mu$ and $\|W\|_2\le3\mu$. The choice of sign cancels the quadratic correction in the difference. This estimate holds for every family.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:front}]
+Substitute $\epsilon=1/1000$ in \eqref{eq:finite}. The verifier brackets $\pi$ using Machin's identity and checks the sine of each printed endpoint by rational alternating Taylor bounds. Each target lies above the current upper bound and below the preceding lower bound. For four rounds use the preceding three-round result in Theorem~\ref{design}. Thus each target has the asserted minimum cost.
+\end{proof}
+
+\paragraph{Interpretation.}
+For four rounds the certified interval has width $0.0015^\circ$. By 21 rounds the width is $0.0004^\circ$. These are enclosures of the best possible worst-case error. A particular simplex may have zero error. The certificates also leave open which tied first-order designs minimize the full nonlinear risk.
+
+\clearpage

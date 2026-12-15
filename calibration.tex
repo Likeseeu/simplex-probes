@@ -1,0 +1,61 @@
+\section{Unequal and uncertain side volumes}\label{weighted}
+In the remaining sections $y_i=d_i^2$ denotes a squared calibration, and we write $Mh$ for the residual vector. Write $X=D_0 H D_0$. Multiplying the row constraints by $y_i$ gives the normalized feasible region
+\[
+ \mathcal P(y)=\{X=X\T,\ X_{ii}=0,\ |(Xt)_i|\le y_i t_i
+                 \text{ in every chosen round}\}.
+\]
+For any fixed family the first-order cost at calibration $d$ is
+\begin{equation}\label{eq:weighted}
+ \Lambda_d(\mathcal F)=\max_{i<j}
+ \frac{\sup_{X\in\mathcal P(y)} X_{ij}}{\sqrt{y_i y_j}} .
+\end{equation}
+Thus one can reuse a single constraint matrix, changing only the right sides. The $d_i$ are proportional to original side volumes, so $y_i$ are proportional to their squares.
+
+\begin{theorem}[Uniform first-order guarantee]\label{th:robust}
+Use the hypotheses on $n,k,s$ from Theorem~\ref{th:balance}. Let $\mathcal D$ be any set of positive calibrations containing a neighborhood of $\one$. Then
+\[
+ \min_{\mathcal F}\ \sup_{d\in\mathcal D}\Lambda_d(\mathcal F)=A_* .
+\]
+A family attains this value exactly when it contains \emph{all} $n$ singleton rounds and satisfies condition 2 of Theorem~\ref{th:balance}. For any such family and any positive calibration,
+\begin{equation}\label{eq:pairratio}
+ \sup_{X\in\mathcal P(y)}\frac{X_{ij}}{\sqrt{y_i y_j}}
+ \le A_*\,\frac{\min(d_i,d_j)}{\max(d_i,d_j)} .
+\end{equation}
+\end{theorem}
+\begin{proof}
+For row $i$, repeat the two inequalities of Theorem~\ref{th:balance} using budget $y_i$ instead of one. The singleton $\{j\}$ and the same averaging weights yield $X_{ij}\le A_*y_i$. Interchanging $i,j$ gives $X_{ij}\le A_*y_j$. This proves \eqref{eq:pairratio}. At equal calibration Theorem~\ref{th:balance} forces the lower bound and both of its necessary conditions.
+
+Suppose the singleton $\{2\}$ is absent. Use the extremizer \eqref{witness} for pair $1,2$ and set $y_2=1+\delta$, $y_i=1$ elsewhere. Multiply the entire second row and column of the extremizer by $1+\delta$, counting each off-diagonal entry just once. The second row still obeys its increased budget. In the first row the only possible tight upper constraint was $\{2\}$, which is absent. Every tight lower inequality improves because $X_{12}$ increases. The outside rows had strict slack. There are finitely many constraints, so a sufficiently small $\delta>0$ preserves feasibility and gives a calibration in $\mathcal D$. Yet
+\[
+ \frac{X_{12}}{\sqrt{y_1 y_2}}=A_*\sqrt{1+\delta}>A_* .
+\]
+Relabeling proves necessity of every singleton.
+\end{proof}
+
+\paragraph{Six edges.}
+For $s=2$ and $k=3$, the four survivors of a deleted pair need all four triples, as proved in Theorem~\ref{th:25}. Thus 26 rounds, the six singletons and twenty triples, are necessary and sufficient for the uniform first-order value $11/10$. The same family works on the entire positive orthant. The 25-round finite-error threshold at exactly equal calibration remains a separate statement.
+
+\clearpage
+\subsection{How to use a known or bounded calibration}
+\begin{corollary}[A case of equality]\label{cor:ratio}
+Fix a pair $i,j$ and put $p=\min(y_i,y_j)$. Use $b$ from \eqref{witness}. If $y_u\ge2cbp$ for every label outside the pair, equality holds in \eqref{eq:pairratio} for every family in Theorem~\ref{th:robust} attaining the uniform optimum.
+\end{corollary}
+\begin{proof}
+Use $p$ times the matrix \eqref{witness} with its distinguished pair relabeled. The two distinguished rows use at most $p$ of normalized budget. Each other row uses at most $2cbp$. This witness is feasible even for the full family and achieves the claimed value.
+\end{proof}
+For example, let $d=(1,2,4,8,16,32)$ and take the 26 rounds above. Every pair ratio is at most $1/2$. The first pair attains that ratio and satisfies the corollary, so the exact first-order optimum even with freely many rounds is $11/20$. The same relative tolerance applies to every piece.
+
+\begin{proposition}[A finite reduction for general intervals]\label{th:box}
+Fix a successful design and any box $0<l_i\le y_i\le u_i$. For pair $i,j$ it suffices to set all other $y_v=u_v$. Vary $y_i,y_j$ in their two intervals. The largest value in \eqref{eq:weighted} for this pair occurs at a vertex of the resulting polytope in $(X,y_i,y_j)$ after restricting to $X_{ij}\ge0$.
+\end{proposition}
+\begin{proof}
+Increasing any outside budget only enlarges the feasible region without affecting the denominator. The remaining inequalities are linear. Injectivity bounds $X$ uniformly because the row budgets are bounded and the map $X\mapsto XA$ has a bounded left inverse on hollow symmetric matrices. Thus the feasible set is a compact polytope. If $B$ is the largest ratio at the vertices, any convex combination with weights $\lambda_v$ obeys
+\[
+ X_{ij}\le B\sum_v\lambda_v\sqrt{y_i^{(v)}y_j^{(v)}}
+ \le B\sqrt{\left(\sum_v\lambda_v y_i^{(v)}\right)
+                 \left(\sum_v\lambda_v y_j^{(v)}\right)}
+\]
+by Cauchy--Schwarz. This proves the reduction.
+\end{proof}
+The vertices in this result belong to the joint polytope. Example~\ref{ex:corner} shows that the corners of the calibration box alone can give an arbitrarily poor estimate.
+
